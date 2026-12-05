@@ -12,7 +12,7 @@ function el(tag,attrs,parent=art){const n=document.createElementNS(ns,tag);Objec
 function num(id){const e=$(id);return Math.max(+e.min,Math.min(+e.max,Number(e.value)||0))}
 function randomizer(){let n=seed;return()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)}
 function wrap(t,w){let lines=[];for(const p of t.split('\n')){let line='';for(const ch of p){if(line&&ctx.measureText(line+ch).width>w){lines.push(line);line=''}line+=ch}lines.push(line)}return lines}
-let template=2;
+let template=0;
 const patterns=[
 [[0,0],[.6,.1],[.1,.4],[.6,.6],[.1,.85]],
 [[0,.04],[.52,.02],[0,.47],[.52,.49],[.52,.8]],
@@ -24,6 +24,20 @@ const patterns=[
 [[.06,.12],[.56,.23],[.08,.46],[.56,.61],[.24,.82]],
 [[0,0],[.21,.2],[.39,.42],[.62,.62],[.12,.8]]];
 const pad2=n=>String(n).padStart(2,'0');
+let activityLayout=false;
+function drawPicture(x,y,width,height){
+ const frame=el('g',{role:'button',tabindex:0,'aria-label':'替换活动图片',style:'cursor:pointer'});
+ frame.onclick=()=>$('file').click();
+ frame.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();frame.onclick()}};
+ if(photo){
+   el('image',{href:photo,x,y,width,height,preserveAspectRatio:'xMidYMid slice'},frame);
+   return;
+ }
+ frame.id='pictureHint';
+ el('rect',{x,y,width,height,fill:'#e3e1d6'},frame);
+ el('rect',{x:x+9,y:y+9,width:width-18,height:height-18,fill:'none',stroke:'#88877e','stroke-dasharray':'6 6'},frame);
+ el('text',{x:x+width/2,y:y+height/2,'text-anchor':'middle','font-size':Math.min(24,width/9),fill:'#55554e'},frame).textContent='＋ 添加活动图片';
+}
 function draw(){
  art.replaceChildren();
  const rand=randomizer(),c=num('cols'),r=num('rows'),m=num('margin'),g=num('gap'),y0=num('topM'),h=1188-y0-num('botM'),w=840-2*m,dx=(w+g)/c,dy=h/r;
@@ -39,12 +53,19 @@ function draw(){
  for(let i=0;i<=num('mx');i++){let x=m+w*i/num('mx');line(x,y0,x,y0+h,'#57554f',.55,1.35)}
  for(let i=0;i<=num('my');i++){let y=y0+h*i/num('my');line(m,y,m+w,y,'#57554f',.48,1.3)}
  }
- const occupied=[],ids=blocks.map((_,i)=>i);if(photo&&!$('bg').checked)ids.push(-1);
+ const occupied=[],ids=blocks.map((_,i)=>i);
+ const custom=activityLayout&&template===0&&seed===1;
+ if(custom&&!(photo&&$('bg').checked)){
+   const x=m+Math.round(c/3)*dx,y=y0+Math.round(r*.29)*dy;
+   const width=m+w-x,height=h*.38;
+   drawPicture(x,y,width,height);
+   occupied.push({x,y,w:width,h:height});
+ }else if((photo||activityLayout)&&!(photo&&$('bg').checked))ids.push(-1);
  const pattern=patterns[template];
  for(let n=0;n<ids.length;n++){
- const id=ids[n],b=blocks[id],pic=id===-1,anchor=pattern[n%pattern.length],factor=seed===1?0:.32;
+ const id=ids[n],b=blocks[id],pic=id===-1,anchor=custom&&b.slot?b.slot:pattern[n%pattern.length],factor=seed===1?0:.32;
  const ax=anchor[0]+(rand()-.5)*factor,ay=anchor[1]+(rand()-.5)*factor;
- const span=Math.max(1,Math.min(c,Math.round(c*((pic?.43:n<2?.49:n===4||n===5||n===6?.24:.38)+(rand()-.5)*factor))));
+ const span=Math.max(1,Math.min(c,Math.round(c*(custom&&b.slot?b.slot[2]:((pic?.43:n<2?.49:n===4||n===5||n===6?.24:.38)+(rand()-.5)*factor)))));
  const width=span*dx-g,pad=4;
  let s=pic?0:b.s,lines=[],height,choice;
  while(!choice){
@@ -63,7 +84,7 @@ function draw(){
  }
  if(!choice){choice={x:m,y:y0+h-height}}
  const {x,y}=choice;occupied.push({x,y,w:width,h:height});
- if(pic){el('image',{href:photo,x,y,width,height,preserveAspectRatio:'xMidYMid slice'});continue}
+ if(pic){drawPicture(x,y,width,height);continue}
  const group=el('g',{'data-i':id});el('rect',{x,y,width,height,fill:b.paint&&$('colors').checked?b.fill:'transparent'},group);
  lines.forEach((l,k)=>el('text',{x:b.align==='middle'?x+width/2:b.align==='end'?x+width-pad:x+pad,y:y+pad+s*.87+k*s*1.06,'font-family':'sans-serif','font-size':s,'font-weight':b.weight,'text-anchor':b.align,fill:b.paint&&!$('colors').checked?'#171717':b.ink},group).textContent=l)
  }
@@ -73,10 +94,10 @@ function controls(){const b=blocks[sel];$('layers').replaceChildren(...blocks.ma
 function choose(i){sel=i;controls();syncFloat()}
 $('layers').onchange=e=>choose(+e.target.value);art.onclick=e=>{let g=e.target.closest('[data-i]');if(g)choose(+g.dataset.i)};art.ondblclick=e=>{if(e.target.closest('[data-i]')){$('copy').closest('details').open=true;$('copy').focus();$('copy').select()}};
 for(let id of ['copy','size','ink','fill','fillOn','align'])$(id).oninput=()=>{let b=blocks[sel];Object.assign(b,{t:$('copy').value,s:num('size'),ink:$('ink').value,fill:$('fill').value,paint:$('fillOn').checked,align:$('align').value});$('layers').selectedOptions[0].text=(sel+1)+' · '+(b.t.split('\n')[0]||'空文字');draw()};
-$('add').onclick=()=>{if(blocks.length>=9){alert('每张海报最多容纳九个文字块');return}blocks.push(make('新文字',30,'#161616',''));choose(blocks.length-1);draw();$('copy').select()};$('del').onclick=()=>{if(blocks.length===1){blocks[0].t=''}else blocks.splice(sel,1);choose(Math.min(sel,blocks.length-1));draw()};
+$('add').onclick=()=>{if(blocks.length>=12){alert('每张海报最多容纳十二个文字块');return}blocks.push(make('新文字',30,'#161616',''));choose(blocks.length-1);draw();$('copy').select()};$('del').onclick=()=>{if(blocks.length===1){blocks[0].t=''}else blocks.splice(sel,1);choose(Math.min(sel,blocks.length-1));draw()};
 for(const id of ['cols','rows','margin','gap','paper','bg','show'])$(id).oninput=draw;
 $('shuffle').onclick=()=>{seed=Math.floor(Math.random()*4294967295);draw()};$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image();try{im.src=url;await im.decode();const cv=document.createElement('canvas'),scale=Math.min(1,2000/Math.max(im.width,im.height));cv.width=Math.max(1,im.width*scale);cv.height=Math.max(1,im.height*scale);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);photo=cv.toDataURL();draw()}catch{alert('图片读取失败，请换一张 PNG 或 JPG')}finally{URL.revokeObjectURL(url)}};$('clearPic').onclick=()=>{photo='';$('file').value='';draw()};
-function vector(){let clone=art.cloneNode(true);clone.querySelector('#guides')?.remove();clone.setAttribute('width',840);clone.setAttribute('height',1188);return new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'})}
+function vector(){let clone=art.cloneNode(true);clone.querySelector('#guides')?.remove();clone.querySelector('#pictureHint')?.remove();clone.setAttribute('width',840);clone.setAttribute('height',1188);return new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'})}
 function save(blob,ext){let a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='格间海报.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 $('svgBtn').onclick=()=>save(vector(),'svg');$('pngBtn').onclick=async()=>{let url=URL.createObjectURL(vector());try{const im=new Image();im.src=url;await im.decode();let cv=document.createElement('canvas');cv.width=1680;cv.height=2376;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);cv.toBlob(b=>b&&save(b,'png'))}finally{URL.revokeObjectURL(url)}};for(let t=0;t<9;t++){let btn=document.createElement('button');btn.textContent=pad2(t+1);btn.classList.toggle('active',t===template);btn.onclick=()=>{template=t;seed=1;[...$('templates').children].forEach((x,i)=>x.classList.toggle('active',i===t));draw()};$('templates').append(btn)}
 for(const id of ['topM','botM','base','mx','my','colors'])$(id).oninput=draw;
@@ -85,8 +106,37 @@ function syncFloat(){$('live').value=blocks[sel].t;$('fs').value=blocks[sel].s;$
 $('close').onclick=()=>$('edit').hidden=true;
 for(const [a,b] of [['live','copy'],['fs','size'],['fc','ink']])$(a).oninput=()=>{$(b).value=$(a).value;$(b).oninput()};
 $('alignNext').onclick=()=>{let p=$('align');p.selectedIndex=(p.selectedIndex+1)%3;p.oninput()};
-window.setActivityCopy=(values)=>{blocks=values.filter(Boolean).map((t,i)=>make(t,i===0?52:26,i===0?'#ffffff':'#181818',i===0?'#161ce6':''));if(!blocks.length)blocks=[make('活动名称',52,'#ffffff','#161ce6')];choose(0);draw()};
+window.setActivityCopy=([title,description,date,time,place,host,category,notes])=>{
+ const ink='#181818';
+ const block=(value,size,color,fill,slot,weight=700)=>({
+   ...make(value,size,color,fill,weight),slot
+ });
+ const defaults=[
+   block(title||'活动名称',52,ink,'',[.08,.12,.52]),
+   block(category||'活动类别',25,ink,'#45d7ca',[0,0,.33]),
+   block('深圳 · 南头古城',21,ink,'#ff5946',[.5,0,.17]),
+   block('Nantou\nOpen\nStudios',43,'#ffffff','#171de0',[.67,0,.33]),
+   block(description||'活动简介\n在这里介绍活动内容、特色与参与方式。',23,ink,'#dfded6',[.06,.39,.25],400),
+   block(date||'活动日期',27,ink,'',[.5,.73,.5]),
+   block(time||'活动时间',24,ink,'',[.5,.8,.5]),
+   block(notes||'参与须知\n费用及预约方式',20,ink,'',[.14,.73,.31],400),
+   block(host||'主办商家',25,ink,'#ffdc29',[.08,.91,.34])
+ ];
+ defaults.push(block(place||'活动地点',31,ink,'',[.5,.91,.5]));
+ if(activityLayout){
+   for(const item of blocks){
+     const value=defaults[item.source];
+     if(value&&item.t===item.previous){item.t=value.t;item.previous=value.t}
+   }
+ }else{
+   activityLayout=true;
+   seed=1;
+   $('show').checked=false;
+   blocks=defaults.map((item,source)=>({...item,source,previous:item.t}));
+ }
+ choose(0);draw();
+};
 window.activityPoster=async()=>{const url=URL.createObjectURL(vector());try{const image=new Image();image.src=url;await image.decode();const cv=document.createElement('canvas');cv.width=1200;cv.height=1600;const g=cv.getContext('2d');g.fillStyle=$('paper').value;g.fillRect(0,0,1200,1600);const w=1600*840/1188;g.drawImage(image,(1200-w)/2,0,w,1600);return cv.toDataURL('image/jpeg',.86)}finally{URL.revokeObjectURL(url)}};
-controls();draw()
+if(window===window.parent)window.setActivityCopy([]);else{controls();draw()}
 </script></html>
 
