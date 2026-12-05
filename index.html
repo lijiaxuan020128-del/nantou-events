@@ -80,7 +80,7 @@ const n=paint(el('div','','art'),e.c);
 if(e.img){const img=el('img');img.src=e.img;img.alt=e.title+'宣传海报';n.append(img)}
 else n.append(el('small','示例海报'),el('strong',e.title),el('small',cats[e.c]));
 return n}
-const groups={
+const allShopGroups={
   "餐饮美食": [
     "面馆粉店",
     "米饭快餐",
@@ -105,7 +105,7 @@ const groups={
     "玩具摆件",
     "工艺成品"
   ],
-  "手作非遗体验": [
+  "手作体验": [
     "调香香水",
     "陶艺陶瓷",
     "扎染蜡染",
@@ -124,19 +124,17 @@ const groups={
     "妆造跟拍",
     "配饰道具"
   ],
-  "住宿": [
+  "酒店民宿": [
     "民宿",
     "客栈",
     "精品酒店",
     "青年旅舍"
   ],
-  "文化展馆与古建": [
+  "文化古建": [
     "历史展",
-    "艺术展",
     "博物馆",
     "纪念馆",
     "非遗展",
-    "画廊",
     "古民居",
     "故居",
     "祠堂",
@@ -148,14 +146,17 @@ const groups={
     "古井古桥",
     "碑刻遗址"
   ],
-  "娱乐演艺": [
+  "艺术空间": [
+    "艺术展",
+    "画廊",
+    "艺术中心",
+    "摄影空间",
+    "工作室",
     "剧本游",
     "茶馆演出",
-    "小剧场",
-    "游船",
-    "儿童游乐"
+    "小剧场"
   ],
-  "游客与生活服务": [
+  "公共服务": [
     "游客中心",
     "导游",
     "行李寄存",
@@ -165,9 +166,17 @@ const groups={
     "药店",
     "快递",
     "银行",
-    "洗衣理发"
+    "洗衣理发",
+    "游船",
+    "儿童游乐"
   ]
 };
+const groups=Object.fromEntries(Object.entries(allShopGroups).filter(([name])=>name!=='酒店民宿'));
+for(const e of stored){
+ if(e.shop==='文化展馆与古建')e.shop=groups.艺术空间.includes(e.kind)?'艺术空间':'文化古建';
+ else if(e.shop==='娱乐演艺')e.shop=groups.公共服务.includes(e.kind)?'公共服务':'艺术空间';
+ else e.shop=({'住宿':'酒店民宿','游客与生活服务':'公共服务','手作非遗体验':'手作体验'})[e.shop]||e.shop;
+}
 const selectedShops=new Map();
 const primary=form.elements.shop, secondary=form.elements.kind;
 primary.add(new Option('请选择',''));
@@ -179,9 +188,9 @@ function updateKinds(){
 primary.onchange=updateKinds;
 updateKinds();
 const examples=[
- ['文化展馆与古建','艺术展'],['手作非遗体验','木作竹编'],
+ ['艺术空间','艺术展'],['手作体验','木作竹编'],
  ['餐饮美食','茶饮咖啡'],['购物零售','文创杂货'],
- ['购物零售',''],['娱乐演艺','小剧场'],['手作非遗体验','扎染蜡染']
+ ['购物零售',''],['艺术空间','小剧场'],['手作体验','扎染蜡染']
 ];
 demo.forEach((event,index)=>{[event.shop,event.kind]=examples[index]});
 function matchesShop(event){
