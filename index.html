@@ -411,7 +411,21 @@ error.textContent='';
 }
 useFile.onclick=()=>switchSource(false);useGrid.onclick=()=>switchSource(true);
 launch.onclick=async()=>{studio.showModal();studioMsg.textContent='';
-if(!editorReady){applyPoster.disabled=true;editorReady=new Promise(resolve=>editor.onload=resolve);editor.src='grid-editor.html';await editorReady;editor.contentWindow.setActivityCopy([f.namedItem('title').value||'活动名称',f.desc.value,f.start.value+(f.end.value!==f.start.value?' 至 '+f.end.value:''),f.time.value,f.place.value,f.host.value,cats[Number(f.category.value)]]);applyPoster.disabled=false}};
+if(!editorReady){
+ applyPoster.disabled=true;
+ editorReady=new Promise(resolve=>editor.onload=resolve);
+ editor.src='grid-editor.html?v=activity-layout';
+}
+await editorReady;
+editor.contentWindow.setActivityCopy([
+ f.namedItem('title').value,f.desc.value,
+ [...new Set([f.start.value,f.end.value].filter(Boolean))].join(' 至 '),
+ [f.time.value,f.finish.value].filter(Boolean).join(' – '),
+ f.place.value,f.host.value,cats[Number(f.category.value)],
+ f.fee.value+' · '+f.booking.value
+]);
+applyPoster.disabled=false;
+};
 back.onclick=()=>studio.close();applyPoster.onclick=async()=>{applyPoster.disabled=true;try{poster=madePoster=await editor.contentWindow.activityPoster();preview.src=poster;preview.hidden=false;studio.close();error.textContent='海报已加入本次活动。'}catch{studioMsg.textContent='海报转换失败，请重试。'}finally{applyPoster.disabled=false}};
 form.onsubmit=e=>{e.preventDefault();if(!poster){error.textContent="请先上传或制作海报。";return}const data=Object.fromEntries(new FormData(form));if(data.finish&&data.finish<=data.time){error.textContent="结束时间须晚于开始时间";return}const event={...data,c:Number(data.category),img:poster};try{const updated=stored.concat(event);localStorage.setItem('nantou.events.v1',JSON.stringify(updated));stored=updated}catch{error.textContent='浏览器存储空间不足或不可用，活动尚未保存。';return}focusedDay="";period="自选";until=data.start;extras.clear();favoritesOnly=false;selected=data.start;view=new Date(selected.slice(0,7)+'-01T12:00:00');activeCats.clear();selectedShops.clear();form.reset();updateKinds();switchSource(false);editorReady=null;madePoster=uploadedPoster=poster='';error.textContent='';preview.hidden=true;upload.close();render()};render()
 
