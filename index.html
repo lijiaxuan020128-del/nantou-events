@@ -455,5 +455,5 @@ function setRole(merchant){
  $('switchRole').textContent=merchant?'切换游客版':'切换商家版';
 }
 $('switchRole').onclick=()=>setRole(add.hidden);
-setRole(new URLSearchParams(location.search).get('merchant')==='1');
+setRole(false);
 </script></html>
