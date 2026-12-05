@@ -46,27 +46,27 @@ main>.row button{padding:8px 6px;font-size:14px}.sheet button[aria-pressed=true]
 #schedule .out{opacity:.55}
 #schedule .date{min-height:34px;width:100%;text-align:center}
 #schedule .weekly .day{min-height:120px}
-.row.fixedFilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;justify-items:center}.fixedFilters button{width:min(100%,7.6em);padding-inline:1px;white-space:nowrap;font-variant-numeric:tabular-nums}.fixedFilters button:first-child{justify-self:start}.fixedFilters button:last-child{justify-self:end}@media(max-width:360px){.row.fixedFilters button{font-size:12px}}.roleHeader,.roleActions{flex-wrap:nowrap}.roleHeader h1{font-size:clamp(20px,5vw,26px);line-height:1.3;white-space:nowrap}.roleActions{margin-top:10px}main .roleHeader #switchRole,main .roleActions button,main .roleActions #add{box-sizing:border-box;width:108px;height:40px;margin:0;padding:0 6px;font-size:14px;line-height:1.3;white-space:nowrap}</style>
+.row.fixedFilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;justify-items:center}.fixedFilters button{width:min(100%,7.6em);padding-inline:1px;white-space:nowrap;font-variant-numeric:tabular-nums}.fixedFilters button:first-child{justify-self:start}.fixedFilters button:last-child{justify-self:end}@media(max-width:360px){.row.fixedFilters button{font-size:12px}}.roleHeader,.roleActions{flex-wrap:nowrap}.roleHeader h1{font-size:clamp(20px,5vw,26px);line-height:1.3;white-space:nowrap}.roleActions{margin-top:10px}main .roleHeader #switchRole,main .roleActions button,main .roleActions #add{box-sizing:border-box;width:108px;height:40px;margin:0;padding:0 6px;font-size:14px;line-height:1.3;white-space:nowrap}.row.fixedFilters{grid-template-columns:1fr 1fr}</style>
 <main>
 <div class="row spread roleHeader"><h1>古城活动</h1><button id="switchRole">切换商家版</button></div><div class="row spread roleActions"><button id="savedOnly">我的收藏</button>
 <button hidden id="add" class="primary">＋ 提交活动</button></div>
 <nav class="tabs" id="periods"></nav>
-<div class="row spread fixedFilters"><button id="byEvent">活动类别 ▾</button><button id="byShop">商家类别 ▾</button><button id="more">更多筛选 ▾</button></div>
+<div class="row spread fixedFilters"><button id="byEvent">活动类别 ▾</button><button id="more">更多筛选 ▾</button></div>
 <section hidden id="eventPanel" style="background:white;padding:12px;border-bottom:1px solid #ccd6cf"><small>活动类别 · 可多选，选择后立即生效</small><div id="filters" class="filters"></div><div id="subRows"></div></section>
 <section id="schedule"></section><h2 id="resultsTitle"></h2><section id="feed"></section>
 </main>
 <dialog class="sheet" id="options"><div class="row spread"><h2>筛选活动</h2><button onclick="this.closest('dialog').close()">关闭</button></div>
 
-<section id="shopPanel">商家类别 · 可多选<div id="shops"></div><div id="types"></div></section>
+
 <section id="extraPanel"></section>
 <footer><button id="clearAll">重置全部</button><button class="primary" id="apply" onclick="this.closest('dialog').close()">查看结果</button></footer></dialog>
 <dialog class="sheet" id="dates"><div class="row spread"><button id="prev" aria-label="上个月">‹</button><b id="month"></b><button id="next" aria-label="下个月">›</button><button onclick="dates.close()">关闭</button></div>
 <p>点选一天，再选一天可指定日期范围</p><div class="seven" id="days"></div><p id="legend"></p><p id="rangeText"></p>
 <footer><button id="whole">查看整月</button><button class="primary" id="confirmDates">确定</button></footer></dialog>
 <dialog id="detail"><div class="row spread"><h2>活动详情</h2><button onclick="detail.close()">关闭</button></div><div id="info"></div></dialog>
-<dialog id="upload"><div class="row spread"><h2>商家提交活动</h2><button onclick="upload.close()">关闭</button></div><p><small>原型试填，提交后仅保存在当前浏览器。</small></p><form id="form"><label>活动名称<input name="title" required maxlength="60"></label><label>活动类别<select name="category"></select></label><label>活动小分类<select name="subtype"></select></label><label>商家一级类别<select required name="shop"></select></label><label>商家二级类别<select name="kind"></select></label><label>主办商家<input name="host" required maxlength="60"></label><div class="row"><label>开始日期<input type="date" name="start" required></label><label>结束日期<input type="date" name="end" required></label></div><label>每日开始时间<input type="time" name="time" required></label><label>每日结束时间<input type="time" name="finish"></label><label>费用<select name="fee"><option>免费</option><option>收费</option></select></label><label>预约<select name="booking"><option>无需预约</option><option>需预约</option></select></label><label>活动地点<input name="place" required maxlength="100"></label><label>活动简介<textarea name="desc" maxlength="600"></textarea></label><fieldset><legend>宣传海报</legend><button type="button" id="useFile" aria-pressed="true">上传已有海报</button> <button type="button" id="useGrid" aria-pressed="false">AI 制作海报</button><div id="filePanel"><label>选择文件<input type="file" id="file" required accept="image/jpeg,image/png,image/webp"></label><small>JPG、PNG 或 WebP，限 8 MB。建议 1200 × 1600 px。自动等比缩放并留白，保留完整海报；宽不足 900 px 或高不足 1200 px 时提示换图。</small></div><div id="gridPanel" hidden><p>使用格间网格工具自动排版，可调整文字、图片与布局。</p><button type="button" id="launch">打开网格排版工具</button></div></fieldset><img hidden class="poster" id="preview" alt="海报版式预览"><p class="error" id="error" role="status"></p><button class="primary" id="save">保存并加入日历</button></form></dialog>
+<dialog id="upload"><div class="row spread"><h2>商家提交活动</h2><button onclick="upload.close()">关闭</button></div><p><small>原型试填，提交后仅保存在当前浏览器。</small></p><form id="form"><label>活动名称<input name="title" required maxlength="60"></label><label>活动类别<select name="category"></select></label><label>活动小分类<select name="subtype"></select></label><label>主办商家<input name="host" required maxlength="60"></label><div class="row"><label>开始日期<input type="date" name="start" required></label><label>结束日期<input type="date" name="end" required></label></div><label>每日开始时间<input type="time" name="time" required></label><label>每日结束时间<input type="time" name="finish"></label><label>费用<select name="fee"><option>免费</option><option>收费</option></select></label><label>预约<select name="booking"><option>无需预约</option><option>需预约</option></select></label><label>活动地点<input name="place" required maxlength="100"></label><label>活动简介<textarea name="desc" maxlength="600"></textarea></label><fieldset><legend>宣传海报</legend><button type="button" id="useFile" aria-pressed="true">上传已有海报</button> <button type="button" id="useGrid" aria-pressed="false">AI 制作海报</button><div id="filePanel"><label>选择文件<input type="file" id="file" required accept="image/jpeg,image/png,image/webp"></label><small>JPG、PNG 或 WebP，限 8 MB。建议 1200 × 1600 px。自动等比缩放并留白，保留完整海报；宽不足 900 px 或高不足 1200 px 时提示换图。</small></div><div id="gridPanel" hidden><p>使用格间网格工具自动排版，可调整文字、图片与布局。</p><button type="button" id="launch">打开网格排版工具</button></div></fieldset><img hidden class="poster" id="preview" alt="海报版式预览"><p class="error" id="error" role="status"></p><button class="primary" id="save">保存并加入日历</button></form></dialog>
 <dialog id="studio" style="width:96vw;max-width:1400px;padding:10px"><div class="row spread"><b>格间 · 海报排版</b><div><button id="back">返回表单</button> <button class="primary" id="applyPoster">使用这张海报</button></div></div><small id="studioMsg" role="status"></small><iframe id="editor" title="格间网格排版工具" style="width:100%;height:72vh;border:0;margin-top:8px"></iframe></dialog><script>
-const $=id=>document.getElementById(id),cats=['展览演出','文创手作','时尚零售','美食','综合市集'],colors=[['#e9e4f5','#655080'],['#dcebe3','#356448'],['#f6e1e6','#88435b'],['#f6e7d4','#855925'],['#deebf5','#3b627c']];
+const $=id=>document.getElementById(id),colors=[['#e9e4f5','#655080'],['#dcebe3','#356448'],['#f6e1e6','#88435b'],['#f6e7d4','#855925'],['#deebf5','#3b627c'],['#f7e2ed','#92396a'],['#e6ece9','#445550']];
 const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Shanghai'})),ymd=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 let view=new Date(now.getFullYear(),now.getMonth(),1),selected=ymd(now),activeCats=new Map(),poster='',version=0;
 const base=selected.slice(0,8),seeds=[['巷影：古城摄影展',0,1,7,'10:00','南街展厅'],['木刻藏书票工作坊',1,1,1,'14:00','手作空间'],['街角咖啡品鉴会',3,5,5,'15:00','东街咖啡馆'],['冬日独立设计快闪',2,11,13,'11:00','中街集合店'],['周末街坊市集',4,12,13,'10:30','南门广场'],['庭院民谣夜',0,19,19,'19:30','庭院小剧场'],['植物拓印体验',1,26,27,'14:30','手作空间']];
@@ -74,7 +74,7 @@ const dd=n=>base+String(n).padStart(2,'0'),demo=seeds.map(([title,c,a,b,time,pla
 function el(tag,txt,cls){const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;return n}
 function paint(n,c){n.style.setProperty('--bg',colors[c][0]);n.style.setProperty('--ink',colors[c][1]);return n}
 function button(title,fn,cls){const b=el('button',title,cls);b.onclick=fn;return b}
-function show(e){info.replaceChildren(paint(el('span',cats[e.c]+(e.subtype?' · '+e.subtype:''),'tag'),e.c),el('h2',e.title),el('p',e.start+' 至 '+e.end+' · '+e.time),el('p',e.place+' ｜ '+e.host));info.append(el("p",shopLabel(e)));if(!e.img){const sample=artwork(e);sample.style.maxWidth='240px';info.append(sample)}if(e.img){const i=el('img','','poster');i.src=e.img;i.alt=e.title+'宣传海报';info.append(i)}info.append(el('p',e.desc));detail.showModal()}
+function show(e){info.replaceChildren(paint(el('span',cats[e.c]+(e.subtype?' · '+e.subtype:''),'tag'),e.c),el('h2',e.title),el('p',e.start+' 至 '+e.end+' · '+e.time),el('p',e.place+' ｜ '+e.host));if(!e.img){const sample=artwork(e);sample.style.maxWidth='240px';info.append(sample)}if(e.img){const i=el('img','','poster');i.src=e.img;i.alt=e.title+'宣传海报';info.append(i)}info.append(el('p',e.desc));detail.showModal()}
 function artwork(e){
 const n=paint(el('div','','art'),e.c);
 if(e.img){const img=el('img');img.src=e.img;img.alt=e.title+'宣传海报';n.append(img)}
@@ -177,30 +177,13 @@ for(const e of stored){
  else if(e.shop==='娱乐演艺')e.shop=groups.公共服务.includes(e.kind)?'公共服务':'艺术空间';
  else e.shop=({'住宿':'酒店民宿','游客与生活服务':'公共服务','手作非遗体验':'手作体验'})[e.shop]||e.shop;
 }
-const selectedShops=new Map();
-const primary=form.elements.shop, secondary=form.elements.kind;
-primary.add(new Option('请选择',''));
-for(const name of Object.keys(groups)) primary.add(new Option(name,name));
-function updateKinds(){
-  secondary.replaceChildren(new Option('未细分',''));
-  for(const name of groups[primary.value]||[]) secondary.add(new Option(name,name));
-}
-primary.onchange=updateKinds;
-updateKinds();
+const cats=Object.keys(groups);
 const examples=[
  ['艺术空间','艺术展'],['手作体验','木作竹编'],
  ['餐饮美食','茶饮咖啡'],['购物零售','文创杂货'],
  ['购物零售',''],['艺术空间','小剧场'],['手作体验','扎染蜡染']
 ];
 demo.forEach((event,index)=>{[event.shop,event.kind]=examples[index]});
-function matchesShop(event){
-  if(!selectedShops.size)return true;
-  const kinds=selectedShops.get(event.shop);
-  return !!kinds && (!kinds.size||kinds.has(event.kind));
-}
-function shopLabel(event){
-  return [event.shop,event.kind].filter(Boolean).join(' · ')||'商家未分类';
-}
 function choice(name,pressed,change){
   const control=button(name,()=>{
     change();
@@ -208,27 +191,6 @@ function choice(name,pressed,change){
   });
   control.setAttribute('aria-pressed',String(pressed));
   return control;
-}
-function renderShops(){
-  $('shops').replaceChildren(choice('全部商家',!selectedShops.size,()=>selectedShops.clear()));
-  $('types').replaceChildren();
-  for(const [name,options] of Object.entries(groups)){
-    const kinds=selectedShops.get(name);
-    $('shops').append(choice(name,!!kinds,()=>{
-      if(kinds)selectedShops.delete(name);
-      else selectedShops.set(name,new Set());
-    }));
-    if(!kinds)continue;
-    const row=el('div','','filters');
-    row.append(choice('不限',!kinds.size,()=>kinds.clear()));
-    for(const option of options){
-      row.append(choice(option,kinds.has(option),()=>{
-        if(kinds.has(option))kinds.delete(option);
-        else kinds.add(option);
-      }));
-    }
-    $('types').append(el('small',name+' · 二级类别可多选'),row);
-  }
 }
 const today=ymd(now);
 const dateOf=key=>new Date(key+'T12:00:00');
@@ -248,8 +210,16 @@ demo.forEach((e,i)=>{
 demo.push({...demo[0],title:'城门内外 · 建筑影像',start:today,end:offsetDay(6),place:'古城展厅'},
  {...demo[1],title:'草木印染工作坊',kind:'扎染蜡染',start:today,end:today,place:'西街染坊'},
  {...demo[5],title:'暮色庭院音乐会',start:today,end:today});
-const subGroups=['摄影展 艺术展 历史展 音乐会 戏剧 舞蹈 讲座','版画 陶艺 印染 木作 编织 调香 首饰 非遗体验','服饰 饰品 旅拍 快闪店 新品发布','西餐 中餐 韩餐 日料 甜品 小吃 咖啡 茶饮 烘焙 酒饮','文创市集 美食市集 古着市集 街坊市集 节庆市集'].map(s=>s.split(' ').concat('其他','未细分'));
+const additions=['西餐 中餐 韩餐 日料 甜品 小吃 咖啡 茶饮 烘焙 酒饮 美食市集','快闪店 新品发布 文创市集 古着市集 街坊市集 节庆市集','版画 陶艺 印染 木作 编织 调香 首饰 非遗体验','服饰 旅拍 妆造','古建导览 历史讲座','摄影展 音乐会 戏剧 舞蹈 讲座','公益活动 社区活动 导览'];
+const subGroups=cats.map((name,i)=>[...new Set([...additions[i].split(' '),...groups[name]]),'其他','未细分']);
 demo.forEach((e,i)=>e.subtype=['摄影展','版画','咖啡','快闪店','街坊市集','音乐会','印染','摄影展','印染','音乐会'][i]);
+for(const e of [...demo,...stored]){
+ const old=Number(e.c);
+ const exact=subGroups.findIndex(row=>row.includes(e.subtype)&&!['其他','未细分'].includes(e.subtype));
+ e.c=e.unified&&cats.includes(e.shop)?cats.indexOf(e.shop):exact>=0?exact:cats.includes(e.shop)?cats.indexOf(e.shop):([5,2,1,0,1][old]??6);
+ e.subtype=[e.subtype,e.kind].find(x=>x!=='未细分'&&subGroups[e.c].includes(x))||'未细分';
+ e.shop=cats[e.c];e.category=String(e.c);e.unified=true;
+}
 function openCats(v){eventPanel.hidden=!v;byEvent.setAttribute('aria-expanded',String(v))}
 byEvent.setAttribute('aria-controls','eventPanel');openCats(false);
 byEvent.onclick=()=>openCats(eventPanel.hidden);
@@ -284,7 +254,7 @@ function setDates(label,a,b){
  dates.close();render();
 }
 function eligible(e){
- if(!matchesShop(e)||activeCats.size&&(!activeCats.has(e.c)||activeCats.get(e.c).size&&!activeCats.get(e.c).has(e.subtype||'未细分')))return false;
+ if(activeCats.size&&(!activeCats.has(e.c)||activeCats.get(e.c).size&&!activeCats.get(e.c).has(e.subtype||'未细分')))return false;
  if(favoritesOnly&&!favorites.has(keyOf(e)))return false;
  for(const [field,values] of extras){
    if(values.size&&!values.has(field==='status'?eventStatus(e):e[field]))return false;
@@ -326,13 +296,13 @@ function openDates(){
  first=selected;last=until;pickingEnd=false;
  view=dateOf(selected);view.setDate(1);calendar();dates.showModal();
 }
-for(const [trigger,panel] of [[byShop,shopPanel],[more,extraPanel]]){
+for(const [trigger,panel] of [[more,extraPanel]]){
  trigger.onclick=()=>{
-   for(const section of [shopPanel,extraPanel])section.hidden=section!==panel;
+   for(const section of [extraPanel])section.hidden=section!==panel;
    options.showModal();options.scrollTop=0;
  };
 }
-clearAll.onclick=()=>{activeCats.clear();selectedShops.clear();extras.clear();render()};
+clearAll.onclick=()=>{activeCats.clear();extras.clear();render()};
 savedOnly.onclick=()=>{favoritesOnly=!favoritesOnly;render()};
 function toggle(set,value){
  if(set.has(value))set.delete(value);else set.add(value);
@@ -404,7 +374,7 @@ function drawSchedule(){
 }
 function render(){
  drawSchedule();
- renderShops();
+ 
  periods.replaceChildren(...Object.entries(ranges).map(([name,pair])=>choice(name,period===name,()=>setDates(name,...pair))));
  const picker=button('自选',openDates);picker.setAttribute('aria-pressed',period==='自选');periods.append(picker);
  drawCats();
@@ -415,7 +385,7 @@ function render(){
    for(const value of values)row.append(choice(value,set.has(value),()=>toggle(set,value)));
    extraPanel.append(el('b',label),row);
  }
- for(const [control,label,count] of [[byEvent,'活动类别',activeCats.size],[byShop,'商家类别',selectedShops.size],[more,'更多筛选',[...extras.values()].reduce((n,set)=>n+set.size,0)]]){
+ for(const [control,label,count] of [[byEvent,'活动类别',activeCats.size],[more,'更多筛选',[...extras.values()].reduce((n,set)=>n+set.size,0)]]){
    control.textContent=label+(count?' '+count:'')+' ▾';
  }
  savedOnly.setAttribute('aria-pressed',favoritesOnly);
@@ -456,7 +426,7 @@ editor.contentWindow.setActivityCopy([
 applyPoster.disabled=false;
 };
 back.onclick=()=>studio.close();applyPoster.onclick=async()=>{applyPoster.disabled=true;try{poster=madePoster=await editor.contentWindow.activityPoster();preview.src=poster;preview.hidden=false;studio.close();error.textContent='海报已加入本次活动。'}catch{studioMsg.textContent='海报转换失败，请重试。'}finally{applyPoster.disabled=false}};
-form.onsubmit=e=>{e.preventDefault();if(!poster){error.textContent="请先上传或制作海报。";return}const data=Object.fromEntries(new FormData(form));if(data.finish&&data.finish<=data.time){error.textContent="结束时间须晚于开始时间";return}const event={...data,c:Number(data.category),img:poster};try{const updated=stored.concat(event);localStorage.setItem('nantou.events.v1',JSON.stringify(updated));stored=updated}catch{error.textContent='浏览器存储空间不足或不可用，活动尚未保存。';return}focusedDay="";period="自选";until=data.start;extras.clear();favoritesOnly=false;selected=data.start;view=new Date(selected.slice(0,7)+'-01T12:00:00');activeCats.clear();selectedShops.clear();form.reset();fillSubs();updateKinds();switchSource(false);editorReady=null;madePoster=uploadedPoster=poster='';error.textContent='';preview.hidden=true;upload.close();render()};render()
+form.onsubmit=e=>{e.preventDefault();if(!poster){error.textContent="请先上传或制作海报。";return}const data=Object.fromEntries(new FormData(form));if(data.finish&&data.finish<=data.time){error.textContent="结束时间须晚于开始时间";return}const event={...data,unified:true,shop:cats[Number(data.category)],c:Number(data.category),img:poster};try{const updated=stored.concat(event);localStorage.setItem('nantou.events.v1',JSON.stringify(updated));stored=updated}catch{error.textContent='浏览器存储空间不足或不可用，活动尚未保存。';return}focusedDay="";period="自选";until=data.start;extras.clear();favoritesOnly=false;selected=data.start;view=new Date(selected.slice(0,7)+'-01T12:00:00');activeCats.clear();form.reset();fillSubs();switchSource(false);editorReady=null;madePoster=uploadedPoster=poster='';error.textContent='';preview.hidden=true;upload.close();render()};render()
 
 function setRole(merchant){
  add.hidden=!merchant;
