@@ -36,7 +36,7 @@ main h1{font-size:26px;margin:0}
 .star{position:absolute;right:0;top:10px;border:none;font-size:24px;padding:6px;background:transparent!important;color:#99641e!important}
 #resultsTitle{font-size:18px;margin:18px 0 12px}
 [hidden]{display:none!important}
-main>.row button{padding:8px 6px;font-size:14px}.sheet button[aria-pressed=true]{background:#174d40;color:white}.sheet footer{bottom:0}#roleLink{display:block;margin-top:30px;color:#53665d;font-size:13px}#feed .art{min-height:140px}#feed .art strong{overflow-wrap:anywhere}
+main>.row button{padding:8px 6px;font-size:14px}.sheet button[aria-pressed=true]{background:#174d40;color:white}.sheet footer{bottom:0}.roleHeader .row{gap:5px}.roleHeader button{font-size:13px;padding:8px 5px}#switchRole{color:#174d40;border-color:#174d40}@media(max-width:400px){.roleHeader h1{font-size:19px}.roleHeader button{font-size:12px;padding-inline:3px}}#feed .art{min-height:140px}#feed .art strong{overflow-wrap:anywhere}
 #schedule{margin-top:16px}
 #schedule .grid{min-width:0;margin-top:10px}
 #schedule .day{min-width:0;padding:2px}
@@ -48,13 +48,13 @@ main>.row button{padding:8px 6px;font-size:14px}.sheet button[aria-pressed=true]
 #schedule .weekly .day{min-height:120px}
 .row.fixedFilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;justify-items:center}.fixedFilters button{width:min(100%,7.6em);padding-inline:1px;white-space:nowrap;font-variant-numeric:tabular-nums}.fixedFilters button:first-child{justify-self:start}.fixedFilters button:last-child{justify-self:end}@media(max-width:360px){.row.fixedFilters button{font-size:12px}}</style>
 <main>
-<div class="row spread"><h1>古城活动</h1><button id="savedOnly">我的收藏</button></div>
+<div class="row spread roleHeader"><h1>古城活动</h1><div class="row"><button id="savedOnly">我的收藏</button><button id="switchRole">切换商家版</button></div></div>
 <button hidden id="add" class="primary">＋ 提交活动</button>
 <nav class="tabs" id="periods"></nav>
 <div class="row spread fixedFilters"><button id="byEvent">活动类别 ▾</button><button id="byShop">商家类别 ▾</button><button id="more">更多筛选 ▾</button></div>
 <section hidden id="eventPanel" style="background:white;padding:12px;border-bottom:1px solid #ccd6cf"><small>活动类别 · 可多选，选择后立即生效</small><div id="filters" class="filters"></div><div id="subRows"></div></section>
 <section id="schedule"></section><h2 id="resultsTitle"></h2><section id="feed"></section>
-<a id="roleLink" href="?merchant=1">商家版</a></main>
+</main>
 <dialog class="sheet" id="options"><div class="row spread"><h2>筛选活动</h2><button onclick="this.closest('dialog').close()">关闭</button></div>
 
 <section id="shopPanel">商家类别 · 可多选<div id="shops"></div><div id="types"></div></section>
@@ -449,10 +449,11 @@ applyPoster.disabled=false;
 back.onclick=()=>studio.close();applyPoster.onclick=async()=>{applyPoster.disabled=true;try{poster=madePoster=await editor.contentWindow.activityPoster();preview.src=poster;preview.hidden=false;studio.close();error.textContent='海报已加入本次活动。'}catch{studioMsg.textContent='海报转换失败，请重试。'}finally{applyPoster.disabled=false}};
 form.onsubmit=e=>{e.preventDefault();if(!poster){error.textContent="请先上传或制作海报。";return}const data=Object.fromEntries(new FormData(form));if(data.finish&&data.finish<=data.time){error.textContent="结束时间须晚于开始时间";return}const event={...data,c:Number(data.category),img:poster};try{const updated=stored.concat(event);localStorage.setItem('nantou.events.v1',JSON.stringify(updated));stored=updated}catch{error.textContent='浏览器存储空间不足或不可用，活动尚未保存。';return}focusedDay="";period="自选";until=data.start;extras.clear();favoritesOnly=false;selected=data.start;view=new Date(selected.slice(0,7)+'-01T12:00:00');activeCats.clear();selectedShops.clear();form.reset();fillSubs();updateKinds();switchSource(false);editorReady=null;madePoster=uploadedPoster=poster='';error.textContent='';preview.hidden=true;upload.close();render()};render()
 
-if(new URLSearchParams(location.search).has('merchant')){
- add.hidden=false;
- roleLink.href='./';
- roleLink.textContent='返回游客版';
- document.querySelector('h1').textContent='商家活动管理';
+function setRole(merchant){
+ add.hidden=!merchant;
+ document.querySelector('h1').textContent=merchant?'商家活动管理':'古城活动';
+ $('switchRole').textContent=merchant?'切换游客版':'切换商家版';
 }
+$('switchRole').onclick=()=>setRole(add.hidden);
+setRole(new URLSearchParams(location.search).get('merchant')==='1');
 </script></html>
