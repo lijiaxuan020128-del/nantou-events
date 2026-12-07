@@ -52,14 +52,55 @@ main .row.fixedFilters{grid-template-columns:1.2fr .7fr 1fr 1.2fr}main .fixedFil
 #feed h3,#seriesBox{grid-column:1/-1}#feed h3{margin:16px 0 5px;border-left:4px solid #216350;padding-left:9px;font-size:17px}
 #seriesBox details{padding:12px;background:#edf3ec;margin:8px 0}summary{cursor:pointer;font-weight:bold}
 #info button,#seriesBox button{display:block;text-align:left;width:100%;margin:7px 0}#info img{max-width:100%}.brief{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#52635c}
-.fixedFilters button[aria-pressed=true]{background:#174d40;color:white}#feed summary{padding:12px 0;color:#53665d}#seriesBox h3{margin-bottom:2px}</style>
+.fixedFilters button[aria-pressed=true]{background:#174d40;color:white}#feed summary{padding:12px 0;color:#53665d}#seriesBox h3{margin-bottom:2px}/* Mobile event programme */
+main .roleHeader h1{font:900 clamp(25px,6vw,42px)/1.18 sans-serif;letter-spacing:-.04em;color:#111}
+main .roleActions{margin:7px 0 12px}
+main .roleActions #savedOnly,main .roleHeader #switchRole{width:auto;height:36px;padding:0;border:none;text-decoration:underline;text-underline-offset:4px;background:transparent;color:#142921}
+main .roleActions #add{height:36px}
+.browse{background:#f1f2ed;padding:16px 12px;border-top:3px solid #17241e}
+.browse>b{font-size:19px;color:#111}
+.browse #query{margin:10px 0 5px;border:1px solid #26352d;border-radius:0;padding-left:39px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M13 13l6 6'/%3E%3C/svg%3E") no-repeat 11px center}
+#periods{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:6px 0 13px}
+#periods button{border-radius:0;font-weight:700;font-size:16px;border-bottom:2px solid #17241e}
+#periods button[aria-pressed=true]{background:#142d24;color:white}
+.browse .fixedFilters button{border-radius:0;border:1px solid #849088}
+.browse #eventPanel{margin-top:9px}
+.lineup{height:auto;padding-inline:0;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px;border-bottom:2px solid #17241e;margin:24px 0 8px;padding-bottom:10px}
+.lineup h2,#seriesBox h3{font:bold 26px/1.25 sans-serif;margin:0;color:#101915}
+.lineup #resultsTitle{font-size:13px;margin:0}
+#feed{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 20px}
+#feed h3{margin:6px 0 0;border:0;padding:0;font-size:18px}
+#feed article{min-width:0;border-bottom:1px solid #cdd3cf}
+#feed .item{display:block;padding:0 0 20px;border:0;text-align:left}
+#feed .art{aspect-ratio:16/9;min-height:0;border-radius:0;padding:5%;background:#ffe05d;color:#121916;align-content:space-between}
+#feed .art:after{inset:-10% -12% auto auto;width:53%;border:0;border-radius:0;opacity:1;background:repeating-radial-gradient(circle,#1725a9 0 9%,transparent 9% 14%);transform:rotate(18deg)}
+#feed .art[data-motif="1"]{background:#ff8363}
+#feed .art[data-motif="1"]:after{background:repeating-linear-gradient(90deg,#492264 0 8%,transparent 8% 15%);transform:rotate(30deg);right:-17%}
+#feed .art[data-motif="2"]{background:#9fe2c7}
+#feed .art[data-motif="2"]:after{background:repeating-conic-gradient(#054d40 0 12deg,transparent 12deg 24deg);border-radius:50%;top:12%}
+#feed .art[data-motif="3"]{background:#c6b6fa}
+#feed .art[data-motif="3"]:after{background:repeating-linear-gradient(0deg,#da3421 0 7%,transparent 7% 11%);border-radius:50%;top:5%}
+#feed .art strong{white-space:pre-line;font:900 clamp(21px,6.8vw,34px)/1.14 sans-serif;max-width:55%;letter-spacing:-.04em}
+#feed .art small{font:600 11px sans-serif}
+#feed .art:has(img){background:#eee;padding:0}
+#feed .art img{background:#eee;object-fit:contain}
+#feed .meta{padding-top:14px}
+#feed .meta strong{font:bold 23px/1.28 sans-serif;color:#111;margin:8px 0}
+#feed .meta small{font-size:14px;margin:2px 0;color:#26352d}
+#feed .meta small:first-of-type{font-weight:700}
+#feed .meta .brief{margin-top:8px;color:#47564e}
+#feed .star{top:9px;right:9px;width:40px;height:40px;line-height:1;padding:0;background:white!important;color:#162a21!important;border-radius:50%;z-index:2}
+#seriesBox{margin-top:26px}#seriesBox details{background:#f1f2ed;border-radius:0;border-top:1px solid #27362e}
+@media(min-width:620px){#feed{grid-template-columns:repeat(2,minmax(0,1fr))}#feed .art strong{font-size:23px}}
+@media(max-width:360px){main .roleHeader h1{font-size:22px}.browse{padding:12px 6px}}
+</style>
 <main>
 <div class="row spread roleHeader"><h1>古城活动</h1><button id="switchRole">切换商家版</button></div><div class="row spread roleActions"><button id="savedOnly">我的收藏</button>
 <button hidden id="add" class="primary">＋ 提交活动</button></div>
-<input type="search" id="query" placeholder="搜索活动、商家、地点或系列" aria-label="搜索活动、商家、地点或系列"><div id="scope" hidden><label><input style="width:auto" type="checkbox" id="allDates"> 搜索全部日期</label></div><nav class="tabs" id="periods"></nav>
+<div class="browse"><b>查找活动</b><input type="search" id="query" placeholder="搜索活动、商家、地点或系列" aria-label="搜索活动、商家、地点或系列"><div id="scope" hidden><label><input style="width:auto" type="checkbox" id="allDates"> 搜索全部日期</label></div><nav class="tabs" id="periods"></nav>
 <div class="row spread fixedFilters"><button id="byEvent">活动类别 ▾</button><button id="freeOnly">免费</button><button id="walkIn">无需预约</button><button id="more">更多筛选 ▾</button></div>
 <section hidden id="eventPanel" style="background:white;padding:12px;border-bottom:1px solid #ccd6cf"><small>活动类别 · 可多选，选择后立即生效</small><div id="filters" class="filters"></div><div id="subRows"></div></section>
-<section id="schedule"></section><h2 id="resultsTitle"></h2><section id="feed"></section><section id="seriesBox"></section>
+</div><section id="schedule"></section><header class="lineup"><h2 id="headline">今日活动</h2><span id="resultsTitle"></span></header><section id="feed"></section><section id="seriesBox"></section>
 </main>
 <dialog class="sheet" id="options"><div class="row spread"><h2>筛选活动</h2><button onclick="this.closest('dialog').close()">关闭</button></div>
 
@@ -84,7 +125,10 @@ function show(e){info.replaceChildren(paint(el('span',cats[e.c]+(e.subtype?' · 
 function artwork(e){
 const n=paint(el('div','','art'),e.c);
 if(e.img){const img=el('img');img.src=e.img;img.alt=e.title+'宣传海报';n.append(img)}
-else n.append(el('small','示例海报'),el('strong',e.title),el('small',cats[e.c]));
+else {
+ n.dataset.motif=String((demo.indexOf(e)+8)%4);
+ n.append(el('small','南头古城   /   '+cats[e.c]),el('strong',e.title.replace('：','：\n').replace(' · ','\n')),el('small',span(e.start,e.end)+'   ·   示例海报'));
+ }
 return n}
 const allShopGroups={
   "餐饮美食": [
@@ -203,7 +247,7 @@ const dateOf=key=>new Date(key+'T12:00:00');
 const offsetDay=n=>ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()+n));
 const saturday=5-(now.getDay()+6)%7;
 const monthEnd=d=>ymd(new Date(d.getFullYear(),d.getMonth()+1,0));
-const ranges={'今天':[today,today],'明天':[offsetDay(1),offsetDay(1)],'本周':[offsetDay(saturday-5),offsetDay(saturday+1)],'周末':[offsetDay(saturday),offsetDay(saturday+1)],'本月':[base+'01',monthEnd(now)]};
+const ranges={'今天':[today,today],'本周':[offsetDay(saturday-5),offsetDay(saturday+1)],'本月':[base+'01',monthEnd(now)]};
 let period='今天',until=today,first,last,pickingEnd=false,favoritesOnly=false;
 const extras=new Map();
 let favorites=new Set();
@@ -356,7 +400,7 @@ function toggle(set,value){
 function entry(e){
  const article=el('article'),open=button('',()=>show(e),'item'),body=el('div','','meta');
  body.append(paint(el('span',cats[e.c]+(e.subtype?' · '+e.subtype:''),'tag'),e.c),el('strong',e.title),
- el('small',span(e.start,e.end)),el('small',details(e)),el('small',e.place+' · '+e.host),el('small',eventStatus(e)));
+ el('small',span(e.start,e.end)),el('small',details(e)),el('small',e.host==='示例商家'?e.place:e.place+' · '+e.host),el('small',eventStatus(e)));
  if(e.desc)body.append(el('small',e.desc,'brief'));open.append(artwork(e),body);
  const key=keyOf(e),saved=favorites.has(key);
  const star=button(saved?'★':'☆',()=>{
@@ -443,6 +487,7 @@ function render(){
  }
  const results=events().filter(e=>favoritesOnly||anyDate.checked||e.start<=(focusedDay||until)&&e.end>=(focusedDay||selected));
  results.sort((a,b)=>Number(eventStatus(a).includes('结束'))-Number(eventStatus(b).includes('结束'))||((a.start<selected?selected:a.start)+a.time).localeCompare((b.start<selected?selected:b.start)+b.time));
+ $('headline').textContent=favoritesOnly?'我的收藏':queryBox.value.trim()?'搜索结果':focusedDay?'当日活动':period==='今天'?'今日活动':period==='自选'?'活动一览':period+'活动';
  resultsTitle.textContent=(favoritesOnly?'我的收藏':anyDate.checked?'全部日期':focusedDay?stamp(focusedDay):span(selected,until))+' · '+results.length+' 场';
  $("apply").textContent='查看结果（'+results.length+'）';
  const expanded=feed.querySelector("details[open]");discover(results);if(expanded&&feed.querySelector("details"))feed.querySelector("details").open=true;
