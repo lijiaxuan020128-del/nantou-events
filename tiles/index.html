@@ -5,7 +5,7 @@
 <p id=tip></p><div id=stage><canvas id=c width=1080 height=1080></canvas><textarea id=field hidden placeholder=""></textarea></div>
 <section><button onclick="undo()">↶ 撤销</button><button onclick="add()">＋ 新刻字</button><button onclick="del()">删除当前</button><button onclick="checkpoint();items=[];sel=-1;sync()">清空</button></section>
 <section>印色 <button onclick="paint('#fff5dd')">米白</button><button onclick="paint('#302922')">墨黑</button><button onclick="paint('#992f22')">朱红</button><input type=color id=ink value="#fff5dd"></section>
-<label>刻字大小<input id=sz type=range min=28 max=260 value=87></label><label>印记浓度<input id=opacity type=range min=15 max=100 value=84></label><label>砖块大小<input id=zoom type=range min=55 max=118 value=100></label><label>上下位置<input id=offset type=range min=-190 max=190 value=0></label><small>切换砖面会保留印记。手绘完成后可回到刻字页移动文字。</small></div>
+<label>刻字大小<input id=sz type=range min=28 max=260 value=87></label><label>刻痕深浅<input id=depth type=range min=0 max=100 value=55></label><label>砖块大小<input id=zoom type=range min=55 max=118 value=100></label><label>上下位置<input id=offset type=range min=-190 max=190 value=0></label><small>切换砖面会保留印记。手绘完成后可回到刻字页移动文字。</small></div>
 <dialog id=out><section><select id=format onchange="preview()"><option value=2400>锁屏壁纸</option><option value=1080>方形图片</option></select><button onclick="out.close()">关闭</button></section><img id=result><p>壁纸上方留给系统时钟。手机也可长按图片保存。</p><a id=download download="南头拾砖.png">下载 PNG</a></dialog>
 <script>
 function tile(i){
@@ -30,16 +30,44 @@ function tab(i){mode=i;field.hidden=true;pick.hidden=i!==0;edit.hidden=!i;icons.
 file.onchange=()=>{let a=new Image;a.onload=()=>{let t=make(),s=Math.min(a.width,a.height);t.getContext('2d').drawImage(a,(a.width-s)/2,(a.height-s)/2,s,s,0,0,1080,1080);brick=t;tab(1)};a.src=URL.createObjectURL(file.files[0])}
 for(let e of '🌿 🌸 🍊 🐈 🐦 🏮 ☕ 🍜 🚲 🌞 🌙 ❤️ 📍 ✨ 👁️ 🌧️ 🏠 🌊'.split(' ')){let b=document.createElement('button');b.textContent=e;b.onclick=()=>{if(!current()){add();tab(2)}checkpoint();let q=current();q.t=q.t.slice(0,caret)+e+q.t.slice(caret);caret+=e.length;sync()};icons.append(b)}
 function paint(v){ink.value=v;if(mode!==3&&current()){current().color=v;draw()}}
-ink.oninput=()=>paint(ink.value);sz.oninput=()=>{if(current())current().s=+sz.value;draw()};opacity.oninput=zoom.oninput=offset.oninput=()=>draw();
+ink.oninput=()=>paint(ink.value);sz.oninput=()=>{if(current())current().s=+sz.value;draw()};depth.oninput=zoom.oninput=offset.oninput=()=>draw();
 function sync(){let q=current();if(q){field.value=q.t;sz.value=q.s;if(mode!==3)ink.value=q.color;caret=Math.min(caret,q.t.length)}else field.hidden=true;draw()}
 field.onbeforeinput=checkpoint;field.oninput=()=>{current().t=field.value;caret=field.selectionStart;draw()};field.onselect=field.onkeyup=field.onclick=()=>caret=field.selectionStart;field.onblur=()=>field.hidden=true;field.onpointerdown=e=>{if(e.pointerType==="touch")e.stopPropagation()};
 function layout(){let q=current();if(!q)return;let k=zoom.value/100,r=c.clientWidth/1080;Object.assign(field.style,{left:(540+(q.x-540)*k)*r+'px',top:(540+Number(offset.value)+(q.y-540)*k)*r+'px',font:q.s*k*r+'px/1.23 monospace',height:q.s*k*r*1.23*q.t.split('\n').length+'px'})}
 window.onresize=layout;
-function draw(){let h=height(),k=zoom.value/100;l.clearRect(0,0,1080,1080);l.drawImage(brick,115,540-h/2,850,h);p.clearRect(0,0,1080,1080);
+function draw(){engraving.clearRect(0,0,1080,1080);let h=height(),k=zoom.value/100;l.clearRect(0,0,1080,1080);l.drawImage(brick,115,540-h/2,850,h);p.clearRect(0,0,1080,1080);
 for(let q of items){if(q.path){p.globalCompositeOperation=q.erase?'destination-out':'source-over';p.lineWidth=q.s;p.lineCap=p.lineJoin='round';p.strokeStyle=q.color;p.beginPath();p.moveTo(...q.path[0]);for(let a of q.path)p.lineTo(...a);p.stroke();continue}
 m.clearRect(0,0,1080,1080);m.fillStyle=q.color;m.font=q.s+'px monospace';m.textAlign='center';m.textBaseline='middle';let lines=q.t.split('\n');q.w=0;lines.forEach((v,i)=>{q.w=Math.max(q.w,Math.min(800,m.measureText(v).width));m.fillText(v,q.x,q.y+(i-(lines.length-1)/2)*q.s*1.23,800)});if(!full.checked)m.globalCompositeOperation='source-in';m.fillStyle=q.color;if(!full.checked)m.fillRect(0,0,1080,1080);m.globalCompositeOperation='source-over';stamp(mask)}
-stamp(pen);g.clearRect(0,0,1080,1080);g.save();g.translate(540,540+Number(offset.value));g.scale(k,k);g.shadowColor='#36271833';g.shadowBlur=19;g.shadowOffsetY=14;g.drawImage(layer,-540,-540);g.restore();layout()}
-function stamp(a){l.save();l.globalCompositeOperation='source-atop';l.globalAlpha=opacity.value/140;l.drawImage(a,0,0);l.globalCompositeOperation='soft-light';l.drawImage(a,0,0);l.restore()}
+stamp(pen);carve();g.clearRect(0,0,1080,1080);g.save();g.translate(540,540+Number(offset.value));g.scale(k,k);g.shadowColor='#36271833';g.shadowBlur=19;g.shadowOffsetY=14;g.drawImage(layer,-540,-540);g.restore();layout()}
+const relief=make(),engraving=relief.getContext('2d'),edge=make(),eCtx=edge.getContext('2d');
+function stamp(a){engraving.drawImage(a,0,0)}
+function carve(){
+ const d=Number(depth.value)/100;
+ l.save();l.globalCompositeOperation='source-atop';
+ // 固定颜料覆盖率，让砖面颗粒透出。深度只影响凹槽光影。
+ l.globalAlpha=.76;l.drawImage(relief,0,0);
+ if(d>0){
+ const w=.45+5.5*d;
+ function bevel(shift,blur,color,strength,outside){
+ eCtx.save();eCtx.clearRect(0,0,1080,1080);
+ const dx=shift*.72,dy=shift;
+ eCtx.drawImage(relief,outside?dx:0,outside?dy:0);
+ eCtx.globalCompositeOperation='destination-out';
+ eCtx.filter='blur('+blur+'px)';
+ eCtx.drawImage(relief,outside?0:dx,outside?0:dy);
+ eCtx.filter='none';eCtx.globalCompositeOperation='source-in';
+ eCtx.fillStyle=color;eCtx.fillRect(0,0,1080,1080);eCtx.restore();
+ l.globalAlpha=strength*Math.sqrt(d);l.drawImage(edge,0,0)
+ }
+ // 左上方入光，槽内上壁背光，下壁受光，底缘留一道窄亮边。
+ bevel(w*.42,.55,'#fff4d8',.48,true);
+ bevel(-w*.22,.45,'#21170f',.42,true);
+ bevel(w*1.45,w*.62,'#231911',.58,false);
+ bevel(-w*.64,w*.23,'#fff1ce',.85,false);
+ bevel(w,w*.26,'#140f0b',.94,false)
+ }
+ l.restore()
+}
 function point(e){let r=c.getBoundingClientRect(),k=zoom.value/100;return [540+((e.clientX-r.left)*1080/r.width-540)/k,540+((e.clientY-r.top)*1080/r.height-540-offset.value)/k]}
 c.onpointerdown=e=>{if(drag)return;let [x,y]=point(e);if(Math.abs(x-540)>425||Math.abs(y-540)>height()/2)return;c.setPointerCapture(e.pointerId);checkpoint();if(mode===3){items.push({path:[[x,y],[x+.01,y]],erase,s:+widthPen.value,color:ink.value});drag={id:e.pointerId};draw();return}
 sel=items.findLastIndex(q=>!q.path&&Math.abs(q.x-x)<Math.max(42,q.w/2)&&Math.abs(q.y-y)<q.s*.63*q.t.split('\n').length+12);if(sel<0){items.push({t:'',x,y,s:+sz.value,color:ink.value});sel=items.length-1}let q=current();caret=q.t.length;drag={id:e.pointerId,dx:x-q.x,dy:y-q.y,x,y};sync()}
