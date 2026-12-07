@@ -112,6 +112,16 @@ main .roleActions #add{height:36px}
 .cityPrint .cityTile{position:absolute;width:74%;left:13%;top:34%}
 :is(#feed,#info) .art.cityPrint strong{top:12%;font-size:9cqw;line-height:1.06}
 :is(#feed,#info) .art.cityPrint small:last-child{bottom:4%}
+.locationPicker{margin:12px 0 20px}
+#info .locationPicker>button{display:flex;align-items:center;gap:8px;background:#174d40;color:white;border:0;padding:12px 14px}
+.locationPicker>button:after{content:'▾';margin-left:auto}
+.locationPicker>button[aria-expanded=true]:after{content:'▴'}
+#locationChoices button{display:flex;align-items:center;gap:12px;padding:12px;border-radius:4px}
+#locationChoices b{white-space:nowrap}
+#locationChoices span{overflow-wrap:anywhere}
+#locationChoices button[aria-pressed=true]{background:#edf6f0;color:#174d40;border-color:#174d40}
+#locationChoices button[aria-pressed=true]:after{content:'✓';margin-left:auto}
+#locationChoices small{color:#52635c}
 </style>
 <main>
 <div class="row spread roleHeader"><h1>古城活动</h1><button id="switchRole">切换商家版</button></div><div class="row spread roleActions"><button id="savedOnly">我的收藏</button>
@@ -140,7 +150,23 @@ const dd=n=>base+String(n).padStart(2,'0'),demo=seeds.map(([title,c,a,b,time,pla
 function el(tag,txt,cls){const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;return n}
 function paint(n,c){n.style.setProperty('--bg',colors[c][0]);n.style.setProperty('--ink',colors[c][1]);return n}
 function button(title,fn,cls){const b=el('button',title,cls);b.onclick=fn;return b}
-function show(e){info.replaceChildren(paint(el('span',cats[e.c]+(e.subtype?' · '+e.subtype:''),'tag'),e.c),el('h2',e.title),el('p',e.start+' 至 '+e.end+' · '+e.time),el('p',e.place+' ｜ '+e.host));if(!e.img){const sample=artwork(e);sample.style.maxWidth='240px';info.append(sample)}if(e.img){const i=el('img','','poster');i.src=e.img;i.alt=e.title+'宣传海报';info.append(i)}info.append(el('p',e.desc));related(e);if(!detail.open)detail.showModal()}
+function locationPicker(e){
+ const wrap=el('section','','locationPicker'),panel=el('div'),status=el('small');
+ panel.id='locationChoices';panel.hidden=true;status.setAttribute('role','status');
+ const trigger=button('',()=>{panel.hidden=!panel.hidden;trigger.setAttribute('aria-expanded',String(!panel.hidden))});
+ trigger.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>查看位置';
+ trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls',panel.id);
+ for(const [type,label,name,id] of [['venue','活动地点',e.place,e.venueId],['merchant','商家位置',e.host,e.merchantId]]){
+  const option=button('',()=>{
+   for(const b of panel.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===option));
+   const request=new CustomEvent('nantou:locate',{bubbles:true,cancelable:true,detail:{type,name,id:id||null,title:e.title,merchant:e.host,venue:e.place}});
+   status.textContent=option.dispatchEvent(request)?'已选择'+name+'。定位小程序尚未接入。':'';
+  });
+  option.append(el('b',label),el('span',name||'未填写'));option.disabled=!name;option.setAttribute('aria-pressed','false');panel.append(option);
+ }
+ panel.append(status);wrap.append(trigger,panel);return wrap;
+}
+function show(e){info.replaceChildren(paint(el('span',cats[e.c]+(e.subtype?' · '+e.subtype:''),'tag'),e.c),el('h2',e.title),el('p',e.start+' 至 '+e.end+' · '+e.time),el('p',e.place+' ｜ '+e.host),locationPicker(e));if(!e.img){const sample=artwork(e);sample.style.maxWidth='240px';info.append(sample)}if(e.img){const i=el('img','','poster');i.src=e.img;i.alt=e.title+'宣传海报';info.append(i)}info.append(el('p',e.desc));related(e);if(!detail.open)detail.showModal()}
 const tilePalette=[['#f6e800','#f2bc16'],['#005639','#008260'],['#fac746','#f69d40'],['#db5093','#ed91ae'],['#416536','#788333'],['#e40756','#c5194a'],['#ec5046','#d92529']];
 const symbols=[
 '<path d="M20 60Q22 54 27 54Q30 42 41 43Q49 32 59 43Q71 42 74 54L80 60ZM17 64H83Q83 73 75 73H25Q17 73 17 64M25 76H75Q74 82 68 82H32Q26 82 25 76M30 42Q23 18 55 27L57 35Q44 32 30 42M59 26L69 23Q71 14 77 19L77 23Q85 27 78 32L72 29L61 33Z"/><g fill="currentColor"><circle cx="43" cy="54" r="2"/><circle cx="51" cy="48" r="2"/><circle cx="59" cy="54" r="2"/></g>',
