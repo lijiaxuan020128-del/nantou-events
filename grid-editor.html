@@ -136,7 +136,7 @@ window.setActivityCopy=([title,description,date,time,place,host,category,notes])
  }
  choose(0);draw();
 };
-window.activityPoster=async()=>{const url=URL.createObjectURL(vector());try{const image=new Image();image.src=url;await image.decode();const cv=document.createElement('canvas');cv.width=1200;cv.height=1600;const g=cv.getContext('2d');g.fillStyle=$('paper').value;g.fillRect(0,0,1200,1600);const w=1600*840/1188;g.drawImage(image,(1200-w)/2,0,w,1600);return cv.toDataURL('image/jpeg',.86)}finally{URL.revokeObjectURL(url)}};
+window.activityPoster=async()=>{const url=URL.createObjectURL(vector());try{const image=new Image();image.src=url;await image.decode();const cv=document.createElement('canvas');cv.width=1260;cv.height=1782;const g=cv.getContext('2d');g.fillStyle=$('paper').value;g.fillRect(0,0,cv.width,cv.height);g.drawImage(image,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.86)}finally{URL.revokeObjectURL(url)}};
 if(window===window.parent)window.setActivityCopy([]);else{controls();draw()}
 </script></html>
 
