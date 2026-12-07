@@ -101,6 +101,17 @@ main .roleActions #add{height:36px}
 :is(#feed,#info) .art strong{top:14%;font-size:10cqw;max-width:86%;line-height:1.12}
 :is(#feed,#info) .art small{font-size:3.7cqw;color:inherit;top:6%}
 :is(#feed,#info) .art small:last-child{top:auto;bottom:5%}
+.cityTile,.cityTile svg{display:block;width:100%;aspect-ratio:1}
+#filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 5px}
+#filters button{padding:4px 2px;border:0;border-radius:0;font-size:clamp(11px,3vw,14px);white-space:nowrap}
+#filters button:first-child{border:1px solid #cad1cb}
+#filters .cityTile{width:85%;margin:0 auto 5px;max-width:68px}
+#filters button[aria-pressed=true]{background:#142d24;color:white}
+:is(#feed,#info) .art.cityPrint{background:#fffdf6;color:#151515;box-shadow:inset 0 0 0 5px var(--rim)}
+:is(#feed,#info) .art.cityPrint:after{display:none}
+.cityPrint .cityTile{position:absolute;width:74%;left:13%;top:34%}
+:is(#feed,#info) .art.cityPrint strong{top:12%;font-size:9cqw;line-height:1.06}
+:is(#feed,#info) .art.cityPrint small:last-child{bottom:4%}
 </style>
 <main>
 <div class="row spread roleHeader"><h1>古城活动</h1><button id="switchRole">切换商家版</button></div><div class="row spread roleActions"><button id="savedOnly">我的收藏</button>
@@ -121,7 +132,7 @@ main .roleActions #add{height:36px}
 <dialog id="detail"><div class="row spread"><h2>活动详情</h2><button onclick="detail.close()">关闭</button></div><div id="info"></div></dialog>
 <dialog id="upload"><div class="row spread"><h2>商家提交活动</h2><button onclick="upload.close()">关闭</button></div><p><small>原型试填，提交后仅保存在当前浏览器。</small></p><form id="form"><label>活动名称<input name="title" required maxlength="60"></label><label>活动类别<select name="category"></select></label><label>活动小分类<select name="subtype"></select></label><label>主办商家<input name="host" required maxlength="60"></label><div class="row"><label>开始日期<input type="date" name="start" required></label><label>结束日期<input type="date" name="end" required></label></div><label>每日开始时间<input type="time" name="time" required></label><label>每日结束时间<input type="time" name="finish"></label><label>费用<select name="fee"><option>免费</option><option>收费</option></select></label><label>预约<select name="booking"><option>无需预约</option><option>需预约</option></select></label><label>活动地点<input name="place" required maxlength="100"></label><label>所属系列（选填）<input name="series" maxlength="50"></label><label>推荐入口与到店路线（选填）<input name="route" maxlength="180"></label><label>周边环境照片（选填）<input type="file" accept="image/*" id="surround"></label><label>活动简介<textarea name="desc" maxlength="600"></textarea></label><fieldset><legend>宣传海报</legend><button type="button" id="useFile" aria-pressed="true">上传已有海报</button> <button type="button" id="useGrid" aria-pressed="false">AI 制作海报</button><div id="filePanel"><label>选择文件<input type="file" id="file" required accept="image/jpeg,image/png,image/webp"></label><small>JPG、PNG 或 WebP，限 8 MB。建议 1260 × 1782 px。自动等比缩放并留白，保留完整海报；宽不足 900 px 或高不足 1200 px 时提示换图。</small></div><div id="gridPanel" hidden><p>使用格间网格工具自动排版，可调整文字、图片与布局。</p><button type="button" id="launch">打开网格排版工具</button></div></fieldset><img hidden class="poster" id="preview" alt="海报版式预览"><p class="error" id="error" role="status"></p><button class="primary" id="save">保存并加入日历</button></form></dialog>
 <dialog id="studio" style="width:96vw;max-width:1400px;padding:10px"><div class="row spread"><b>格间 · 海报排版</b><div><button id="back">返回表单</button> <button class="primary" id="applyPoster">使用这张海报</button></div></div><small id="studioMsg" role="status"></small><iframe id="editor" title="格间网格排版工具" style="width:100%;height:72vh;border:0;margin-top:8px"></iframe></dialog><script>
-const $=id=>document.getElementById(id),colors=[['#e9e4f5','#655080'],['#dcebe3','#356448'],['#f6e1e6','#88435b'],['#f6e7d4','#855925'],['#deebf5','#3b627c'],['#f7e2ed','#92396a'],['#e6ece9','#445550']];
+const $=id=>document.getElementById(id),colors=[['#fff4bb','#795300'],['#d7f0e6','#005639'],['#ffead1','#904504'],['#fbe1eb','#a02b67'],['#e8edcf','#416536'],['#ffe0eb','#bd1047'],['#ffe1db','#b42624']];
 const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Shanghai'})),ymd=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 let view=new Date(now.getFullYear(),now.getMonth(),1),selected=ymd(now),activeCats=new Map(),poster='',version=0;
 const base=selected.slice(0,8),seeds=[['巷影：古城摄影展',0,1,7,'10:00','南街展厅'],['木刻藏书票工作坊',1,1,1,'14:00','手作空间'],['街角咖啡品鉴会',3,5,5,'15:00','东街咖啡馆'],['冬日独立设计快闪',2,11,13,'11:00','中街集合店'],['周末街坊市集',4,12,13,'10:30','南门广场'],['庭院民谣夜',0,19,19,'19:30','庭院小剧场'],['植物拓印体验',1,26,27,'14:30','手作空间']];
@@ -130,11 +141,30 @@ function el(tag,txt,cls){const n=document.createElement(tag);n.textContent=txt;i
 function paint(n,c){n.style.setProperty('--bg',colors[c][0]);n.style.setProperty('--ink',colors[c][1]);return n}
 function button(title,fn,cls){const b=el('button',title,cls);b.onclick=fn;return b}
 function show(e){info.replaceChildren(paint(el('span',cats[e.c]+(e.subtype?' · '+e.subtype:''),'tag'),e.c),el('h2',e.title),el('p',e.start+' 至 '+e.end+' · '+e.time),el('p',e.place+' ｜ '+e.host));if(!e.img){const sample=artwork(e);sample.style.maxWidth='240px';info.append(sample)}if(e.img){const i=el('img','','poster');i.src=e.img;i.alt=e.title+'宣传海报';info.append(i)}info.append(el('p',e.desc));related(e);if(!detail.open)detail.showModal()}
+const tilePalette=[['#f6e800','#f2bc16'],['#005639','#008260'],['#fac746','#f69d40'],['#db5093','#ed91ae'],['#416536','#788333'],['#e40756','#c5194a'],['#ec5046','#d92529']];
+const symbols=[
+'<path d="M20 60Q22 54 27 54Q30 42 41 43Q49 32 59 43Q71 42 74 54L80 60ZM17 64H83Q83 73 75 73H25Q17 73 17 64M25 76H75Q74 82 68 82H32Q26 82 25 76M30 42Q23 18 55 27L57 35Q44 32 30 42M59 26L69 23Q71 14 77 19L77 23Q85 27 78 32L72 29L61 33Z"/><g fill="currentColor"><circle cx="43" cy="54" r="2"/><circle cx="51" cy="48" r="2"/><circle cx="59" cy="54" r="2"/></g>',
+'<path d="M24 32H76V76Q76 85 67 85H33Q24 85 24 76Z"/><path d="M38 34V30A12 12 0 0 1 62 30V34" fill="none" stroke="white" stroke-width="7"/><g fill="currentColor"><circle cx="38" cy="40" r="3"/><circle cx="62" cy="40" r="3"/></g>',
+'<path d="M15 69L32 52H55A5 5 0 0 1 55 62H47A3 3 0 0 0 47 68H61L77 51Q85 45 85 56L65 77H37L30 84Z"/>'+Array.from({length:5},(_,i)=>'<path transform="rotate('+72*i+' 50 31)" d="M49 31L45 23A5.5 5.5 0 1 1 55 23L51 31Z"/>').join('')+'<circle cx="50" cy="31" r="4"/>',
+'<path d="M16 39Q16 33 22 33H44L49 22H69L74 33H78Q84 33 84 39V76Q84 82 78 82H22Q16 82 16 76ZM26 26H38V29H26Z"/><circle cx="50" cy="56" r="15" fill="none" stroke="currentColor" stroke-width="3"/><path d="M41 56Q41 47 50 47M55 29H65" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="27" cy="44" r="2" fill="currentColor"/>',
+'<path d="M14 54H86V78H58V69A8 8 0 0 0 42 69V78H14ZM19 32Q27 32 32 26V21H35V27H65V21H68V26Q73 32 81 32Q80 39 75 42H25Q20 39 19 32Z"/><path d="M26 41V56M38 41V56M50 41V56M62 41V56M74 41V56" stroke="white" stroke-width="3"/>',
+'<path d="M16 72V37Q16 16 38 16H45Q59 16 64 30ZM31 84L65 48V59Q65 64 60 64A5 5 0 0 0 60 74Q70 74 64 84Z"/><g fill="none" stroke="currentColor" stroke-width="4"><circle cx="30" cy="37" r="5"/><circle cx="48" cy="29" r="5"/><circle cx="29" cy="56" r="5"/><circle cx="43" cy="72" r="5"/></g><path d="M20 76L56 44L61 49L28 83Q17 88 20 76M59 41L66 34L71 39L64 46ZM69 30Q70 20 78 20L84 18Q87 33 74 35Z"/>',
+'<circle cx="50" cy="25" r="4"/><circle cx="36" cy="27" r="3.5"/><circle cx="64" cy="27" r="3.5"/><path d="M41 41Q41 31 50 31Q59 31 59 41ZM28 41Q28 29 41 34L39 41ZM72 41Q72 29 59 34L61 41Z"/>'+['','translate(100) scale(-1 1)'].map(t=>'<path transform="'+t+'" d="M41 73H28L17 57Q14 53 14 46V30Q17 23 21 30V46L29 60L31 59L23 46Q24 42 28 44L35 53Q41 55 41 62ZM25 76H43V81H25Z"/>').join('')
+];
+function tile(i){
+ const [rim,base]=tilePalette[i],box=el('span','','cityTile');
+ const patterns=['M0 0H12V12H0Z','M1 0V12M3 0V12M9 0V12','M2 0V12M6 0V12M10 0V12M0 5L12 1','', 'M0 3Q6 6 12 3M0 9Q6 12 12 9','M0 0H10V10H0Z','M0 0H12M0 6H12M3 0V6M9 6V12'];
+ const id='weave'+(++tileSerial);
+ box.setAttribute('aria-hidden','true');
+ box.innerHTML='<svg viewBox="0 0 100 100" style="color:'+base+'"><defs><pattern id="'+id+'" width="12" height="12" patternUnits="userSpaceOnUse"><path d="'+patterns[i]+'" fill="none" stroke="black" stroke-width=".45"/>'+(i===3?'<circle cx="3" cy="3" r="2.4"/><circle cx="9" cy="9" r="1.2"/>':i===1?'<rect width="3" height="12"/>':i===6?'<circle cx="6" cy="3" r="1"/><circle cx="3" cy="9" r="1"/>':'')+'</pattern></defs><rect width="100" height="100" fill="'+rim+'"/><rect x="5.5" y="5.5" width="89" height="89" fill="'+base+'"/><rect x="5.5" y="5.5" width="89" height="89" fill="url(#'+id+')" opacity=".13"/><g fill="white">'+symbols[i]+'</g></svg>';
+ return box;
+}
+let tileSerial=0;
 function artwork(e){
 const n=paint(el('div','','art'),e.c);
 if(e.img){const img=el('img');img.src=e.img;img.alt=e.title+'宣传海报';n.append(img)}
 else {
- n.dataset.motif=String((demo.indexOf(e)+8)%4);
+ n.classList.add('cityPrint');n.style.setProperty('--rim',tilePalette[e.c][0]);n.append(tile(e.c));
  n.append(el('small','南头古城   /   '+cats[e.c]),el('strong',e.title.replace('：','：\n').replace(' · ','\n')),el('small',span(e.start,e.end)+'   ·   示例海报'));
  }
 return n}
@@ -288,7 +318,7 @@ function drawCats(){
  subRows.replaceChildren();
  cats.forEach((name,i)=>{
  const set=activeCats.get(i);
- filters.append(choice(name,!!set,()=>set?activeCats.delete(i):activeCats.set(i,new Set())));
+ const opt=choice(name,!!set,()=>set?activeCats.delete(i):activeCats.set(i,new Set()));opt.prepend(tile(i));filters.append(opt);
  if(!set)return;
  const row=el('div','','filters');
  row.append(choice('不限',!set.size,()=>set.clear()));
