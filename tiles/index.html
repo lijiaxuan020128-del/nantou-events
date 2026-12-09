@@ -24,7 +24,7 @@ function current(){return items[sel]}
 function add(){checkpoint();items.push({t:'',x:540,y:Math.min(540+items.filter(i=>i.t).length*110,540+height()/2-60),s:+sz.value,color:ink.value});sel=items.length-1;caret=0;tab(1);focusText()}
 function focusText(){field.hidden=false;layout();field.focus();field.setSelectionRange(caret,caret)}
 function height(){return 850*brick.height/brick.width}
-function tab(i){mode=i;field.hidden=true;pick.hidden=i!==0;edit.hidden=!i;icons.hidden=i!==2;brush.hidden=i!==3;[...nav.children].forEach((b,j)=>b.className=i===j?'on':'');tip.textContent=['','轻点砖面输入文字，拖动可移动。回车换行。','点选 Emoji 插入当前文字，或点砖面空白处另起一行。',erase?'橡皮 · 擦除手绘笔迹':'画笔 · 手指按住砖面直接画'][i];sync()}
+function tab(i){edit.dataset.mode=i;mode=i;field.hidden=true;pick.hidden=i!==0;edit.hidden=!i;icons.hidden=i!==2;brush.hidden=i!==3;[...nav.children].forEach((b,j)=>b.className=i===j?'on':'');tip.textContent=['','轻点砖面输入文字，拖动可移动。回车换行。','点选 Emoji 插入当前文字，或点砖面空白处另起一行。',erase?'橡皮 · 擦除手绘笔迹':'画笔 · 手指按住砖面直接画'][i];sync()}
 ;['选砖','刻字','Emoji','绘画'].forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>tab(i);nav.append(b)})
 ;['陶红铺地砖','青灰墙砖','压纹红砖','绿釉马赛克','水刷石','暖色马赛克'].forEach((n,i)=>{let a=tile(i),b=document.createElement('button');if(!i)brick=a;b.innerHTML='<img src="'+a.toDataURL()+'">'+n;b.onclick=()=>{brick=a;tab(1)};gallery.append(b)})
 file.onchange=()=>{let a=new Image;a.onload=()=>{let t=make(),s=Math.min(a.width,a.height);t.getContext('2d').drawImage(a,(a.width-s)/2,(a.height-s)/2,s,s,0,0,1080,1080);brick=t;tab(1)};a.src=URL.createObjectURL(file.files[0])}
@@ -109,5 +109,54 @@ function nearby(v){near=v;if(v&&nearOrigin.value==='gps')locate();else renderFee
 function chooseOrigin(){if(nearOrigin.value==='gps')locate();else renderFeed()}
 function count(a){return a.likes+Number(!!liked[a.id])}
 function el(tag,str){let a=document.createElement(tag);a.textContent=str;return a}
-function renderFeed(){nearTools.hidden=!near;allBtn.className=near?'':'active';nearBtn.className=near?'active':'';let center=nearOrigin.value==='gps'?gps:coords(nearOrigin.value),rows=[...mine,...samples].filter(a=>!near||center&&a.xy&&distance(center,a.xy)<=300);rows.sort((a,b)=>(order.value==='likes'?count(b)-count(a):0)||b.time-a.time);statusLine.textContent=(near?(nearOrigin.value==='gps'?locState:'正在模拟附近位置')+' · ':'')+rows.length+' 块砖'+(near?' · 距离为估算，未定位的作品仅在全部中显示':'');cards.replaceChildren();if(!rows.length)cards.append(el('p','这里暂时没有砖，试试切换地标或查看古城全部。'));for(let a of rows){let card=el('article',''),im=new Image;im.src=a.img;im.alt=a.place+'的砖';let line=el('section',''),btn=el('button',(liked[a.id]?'♥ ':'♡ ')+count(a));btn.setAttribute('aria-pressed',!!liked[a.id]);btn.setAttribute('aria-label',(liked[a.id]?'取消点赞':'点赞')+' '+a.place);btn.onclick=()=>{liked[a.id]=!liked[a.id];localStorage.ntLikes=JSON.stringify(liked);renderFeed()};line.append(el('b',a.place),btn);let own=!a.id.startsWith('s');card.append(im,line,el('small',(own?'我':'示例')+' · '+new Date(a.time).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+(near?' · '+distance(center,a.xy)+' 米':'')));if(own){let remove=el('button','删除');remove.onclick=async()=>{if(confirm('删除这条本地打卡？')){await transact(s=>s.delete(a.id));mine=mine.filter(b=>b.id!==a.id);renderFeed()}};card.append(remove)}cards.append(card)}}
+let limitTiles=8;function renderFeed(){nearTools.hidden=!near;allBtn.className=near?'':'active';nearBtn.className=near?'active':'';let center=nearOrigin.value==='gps'?gps:coords(nearOrigin.value),rows=[...mine,...samples].filter(a=>!near||center&&a.xy&&distance(center,a.xy)<=300);rows.sort((a,b)=>(order.value==='likes'?count(b)-count(a):0)||b.time-a.time);statusLine.textContent=(near?(nearOrigin.value==='gps'?locState:'正在模拟附近位置')+' · ':'')+rows.length+' 块砖'+(near?' · 距离为估算，未定位的作品仅在全部中显示':'');cards.replaceChildren();if(!rows.length)cards.append(el('p','这里暂时没有砖，试试切换地标或查看古城全部。'));for(let a of rows.slice(0,limitTiles)){let card=el('article',''),im=new Image;im.loading="lazy";im.tabIndex=0;im.setAttribute("role","button");im.onclick=()=>{large.src=a.img;caption.textContent=a.place;viewer.showModal()};im.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();im.click()}};im.src=a.img;im.alt=a.place+'的砖';let line=el('section',''),btn=el('button',(liked[a.id]?'♥ ':'♡ ')+count(a));btn.setAttribute('aria-pressed',!!liked[a.id]);btn.setAttribute('aria-label',(liked[a.id]?'取消点赞':'点赞')+' '+a.place);btn.onclick=()=>{liked[a.id]=!liked[a.id];localStorage.ntLikes=JSON.stringify(liked);renderFeed()};line.append(el('b',a.place),btn);let own=!a.id.startsWith('s');card.append(im,line,el('small',(own?'我':'示例')+' · '+new Date(a.time).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+(near?' · '+distance(center,a.xy)+' 米':'')));if(own){let remove=el('button','删除');remove.onclick=async()=>{if(confirm('删除这条本地打卡？')){await transact(s=>s.delete(a.id));mine=mine.filter(b=>b.id!==a.id);renderFeed()}};card.append(remove)}cards.append(card)}if(rows.length>limitTiles){let more=el("button","再看更多砖");more.className="moreTiles";more.onclick=()=>{limitTiles+=8;renderFeed()};cards.append(more)}}
+</script>
+
+<dialog id="viewer"><section><b id="caption"></b><button onclick="viewer.close()">关闭</button></section><img id="large" alt="砖面大图"></dialog>
+<style>
+body{padding: max(10px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom))}
+button,select,#download{min-height:42px;touch-action:manipulation}
+header>b{font-size:20px}header button{padding:8px 16px}
+header #community{width:auto;margin:0 8px 0 auto;padding:8px 13px;color:#423d39;border-radius:22px}
+nav{margin:8px 0;display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #ddd5ce}
+nav button{padding:6px 0;font-size:15px}nav .on{font-weight:bold}
+#gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+#gallery button{background:#f5f1eb;border-radius:12px;padding:10px 5px}
+#gallery img{display:block;height:clamp(62px,13svh,118px);margin-bottom:6px}
+#pick input{max-width:100%}
+#stage{width:min(100%,45svh,390px);background:#f6f2ec;border-radius:14px;overflow:hidden}
+#c{user-select:none;-webkit-touch-callout:none}
+#tip{text-align:center;margin:6px 0;min-height:18px}
+#icons{max-height:135px;overflow:auto;overscroll-behavior:contain}
+#icons label{margin:2px 8px}#icons button{min-width:42px}
+#brush input{width:48%}#brush button[aria-pressed=true]{background:#423d39;color:white;border-radius:18px}
+#edit section button{padding:6px 9px}
+#edit label{margin:4px 0;min-height:36px}input[type=range]{height:32px}
+#edit details{border-top:1px solid #ddd5ce;margin-top:6px}
+summary{padding:13px 3px;cursor:pointer}
+#edit[data-mode="3"] button[onclick="add()"],#edit[data-mode="3"] button[onclick="del()"],#edit[data-mode="3"] #sizeRow{display:none}
+dialog{width:min(94vw,410px);max-height:90dvh;overflow:auto;padding:16px}
+dialog img{height:46dvh}#out a{display:inline-block;padding:10px;color:#423d39}
+#where,#custom,select{font-size:16px;min-width:0}
+#feed h2{font-size:19px;margin:8px 0}#feed p{margin:6px 0}
+#feed section button,#feed select{padding:7px;font-size:14px}
+#cards{gap:16px 10px;margin:10px 0}#cards img{cursor:zoom-in}
+#cards small{font-size:11px}#cards section b{font-size:13px}
+.moreTiles{grid-column:1/-1;background:#eee7dc;border-radius:12px}
+#caption{overflow-wrap:anywhere;max-width:74%}
+@media(max-height:650px){#stage{width:min(100%,39svh)}#icons{max-height:80px}nav{margin:2px 0}}
+</style>
+<script>
+community.textContent='大家的砖';document.querySelector('header b').after(community);
+nav.children[2].textContent='表情';
+edit.dataset.mode=mode;
+stage.after(tip,icons,brush);
+const adjust=document.createElement('details');adjust.innerHTML='<summary>调整刻痕深浅、砖块大小和位置</summary>';
+sz.parentElement.id='sizeRow';
+adjust.append(depth.parentElement,zoom.parentElement,offset.parentElement,edit.querySelector(':scope > small'));edit.append(adjust);
+const clearTile=edit.querySelector('button[onclick*="items=[]"]'),clearAction=clearTile.onclick;
+clearTile.onclick=()=>{if(confirm('清空这块砖上的所有印记？'))clearAction()};
+function brushState(){[...brush.querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',String(Boolean(i)===erase)))}
+brush.addEventListener('click',brushState);brushState();
+new ResizeObserver(layout).observe(c);
 </script>
