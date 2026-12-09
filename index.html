@@ -122,7 +122,38 @@ main .roleActions #add{height:36px}
 #locationChoices button[aria-pressed=true]{background:#edf6f0;color:#174d40;border-color:#174d40}
 #locationChoices button[aria-pressed=true]:after{content:'✓';margin-left:auto}
 #locationChoices small{color:#52635c}
-#upload{width:min(96vw,480px);max-height:93dvh;padding:18px}#upload h2{font-size:21px}#upload p{margin:5px 0 12px}#upload form{display:block}#upload [hidden]{display:none!important}#upload label{display:block;margin:10px 0;font-size:14px}#upload input,#upload select,#upload textarea{display:block;width:100%;min-width:0;font-size:16px;min-height:42px;margin-top:3px}#upload details{margin:12px 0}#upload summary{font-size:14px}#upload fieldset,.stepNav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border:none;padding:0;margin:14px 0}#upload button{min-height:42px;font-size:14px;padding:8px}#upload fieldset>button,.stepNav>*{flex:1;text-align:center;width:auto}#upload fieldset>div{flex-basis:100%}#upload fieldset button[aria-pressed=true],#upload .stepNav:last-child button:last-of-type,#upload .stepNav:last-child button:nth-child(2){background:#174d40;color:white}#upload .stepNav:last-child{position:sticky;bottom:0;background:white;padding:8px 0;margin-bottom:0}#preview{width:min(66%,25vh);margin:auto}#upload a{color:#174d40}#upload .photoTools{display:flex;gap:8px;margin:10px 0}#upload .photoTools div{flex:1}#upload .photoTools button{width:100%}#upload .photoTools button:last-child{border:none;color:#734238;font-size:13px}</style>
+#upload{width:min(96vw,480px);max-height:93dvh;padding:18px}#upload h2{font-size:21px}#upload p{margin:5px 0 12px}#upload form{display:block}#upload [hidden]{display:none!important}#upload label{display:block;margin:10px 0;font-size:14px}#upload input,#upload select,#upload textarea{display:block;width:100%;min-width:0;font-size:16px;min-height:42px;margin-top:3px}#upload details{margin:12px 0}#upload summary{font-size:14px}#upload fieldset,.stepNav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border:none;padding:0;margin:14px 0}#upload button{min-height:42px;font-size:14px;padding:8px}#upload fieldset>button,.stepNav>*{flex:1;text-align:center;width:auto}#upload fieldset>div{flex-basis:100%}#upload fieldset button[aria-pressed=true],#upload .stepNav:last-child button:last-of-type,#upload .stepNav:last-child button:nth-child(2){background:#174d40;color:white}#upload .stepNav:last-child{position:sticky;bottom:0;background:white;padding:8px 0;margin-bottom:0}#preview{width:min(66%,25vh);margin:auto}#upload a{color:#174d40}#upload .photoTools{display:flex;gap:8px;margin:10px 0}#upload .photoTools div{flex:1}#upload .photoTools button{width:100%}#upload .photoTools button:last-child{border:none;color:#734238;font-size:13px}.dayMarks,.loadNext{display:none}
+@media(max-width:720px){
+main{padding-top:12px}
+main .roleHeader h1{font-size:21px}
+main .roleActions{margin:0 0 5px;height:36px}
+main .roleActions #savedOnly,main .roleHeader #switchRole{font-size:13px}
+main .roleActions #add{height:32px}
+.browse{padding:0;border:0;background:white}.browse>b{display:none}
+.browse #query{margin:0;height:39px;font-size:14px}
+#periods{margin:6px 0 8px}#periods button{min-height:37px;font-size:15px}
+#eventPanel{max-height:43dvh;overflow:auto;overscroll-behavior:contain}
+#filters .cityTile{max-width:42px}#filters{gap:4px}
+#subRows button{padding:7px 2px;font-size:13px}
+.lineup{margin:14px 0 4px;padding-bottom:6px}.lineup h2,#seriesBox h3{font-size:19px}
+#feed{grid-template-columns:1fr;gap:0}#feed h3{font-size:15px;margin:10px 0 0}
+#feed .item{display:grid;grid-template-columns:clamp(86px,25vw,115px) minmax(0,1fr);gap:12px;align-items:center;padding:12px 0}
+#feed .meta{padding:0;min-width:0}#feed .meta .tag{display:block;width:fit-content;max-width:calc(100% - 36px);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#feed .meta strong{font-size:16px;margin:6px 0 3px;padding-right:19px}
+#feed .meta small{font-size:12px;line-height:1.4;margin:2px 0}
+#feed .meta .brief{display:none}
+#feed .star{right:0;top:6px;width:36px;height:36px;font-size:21px}
+#feed .later{display:none}#feed .loadNext{display:block;margin:10px auto}
+#schedule .grid .day{min-height:0;padding:0;height:44px}
+#schedule .event{display:none}#schedule .date{height:44px;padding:0}
+#schedule .week{font-size:12px;padding:3px;text-align:center}
+.dayMarks{display:flex;justify-content:center;gap:1px;height:6px;margin-top:3px}.dayMarks i{width:4px;height:4px;border-radius:50%}
+#schedule .selected .date .dayMarks i{outline:1px solid white}
+#schedule{margin-top:10px}#detail{padding:16px;max-height:88dvh}#detail h2{font-size:19px;margin:6px 0}#info p{margin:8px 0;font-size:14px}#info summary{padding:10px 0;border-block:1px solid #ddd}#info .art{margin:10px auto}
+#upload form section:nth-of-type(2):not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#upload form section:nth-of-type(2) label{margin:3px 0}#upload details{grid-column:1/-1}
+}
+</style>
 <main>
 <div class="row spread roleHeader"><h1>古城活动</h1><button id="switchRole">切换商家版</button></div><div class="row spread roleActions"><button id="savedOnly">我的收藏</button>
 <button hidden id="add" class="primary">＋ 提交活动</button></div>
@@ -166,7 +197,8 @@ function locationPicker(e){
  }
  panel.append(status);wrap.append(trigger,panel);return wrap;
 }
-function show(e){info.replaceChildren(paint(el('span',cats[e.c]+(e.subtype?' · '+e.subtype:''),'tag'),e.c),el('h2',e.title),el('p',e.start+' 至 '+e.end+' · '+e.time),el('p',e.place+' ｜ '+e.host),locationPicker(e));if(!e.img){const sample=artwork(e);sample.style.maxWidth='240px';info.append(sample)}if(e.img){const i=el('img','','poster');i.src=e.img;i.alt=e.title+'宣传海报';info.append(i)}info.append(el('p',e.desc));related(e);if(!detail.open)detail.showModal()}
+function show(e){info.replaceChildren(paint(el('span',cats[e.c]+(e.subtype?' · '+e.subtype:''),'tag'),e.c),el('h2',e.title),el('p',e.start+' 至 '+e.end+' · '+e.time),el('p',e.place+' ｜ '+e.host),locationPicker(e));if(!e.img){const sample=artwork(e);sample.style.maxWidth='240px';info.append(sample)}if(e.img){const i=el('img','','poster');i.src=e.img;i.alt=e.title+'宣传海报';info.append(i)}const art=info.querySelector('.art,.poster');info.append(el('p',e.desc));related(e);
+ if(art&&matchMedia('(max-width:720px)').matches){const fold=el('details');fold.append(el('summary','查看完整海报'),art);info.querySelector('.locationPicker').after(fold)}if(!detail.open)detail.showModal()}
 const tilePalette=[['#f6e800','#f2bc16'],['#005639','#008260'],['#fac746','#f69d40'],['#db5093','#ed91ae'],['#416536','#788333'],['#e40756','#c5194a'],['#ec5046','#d92529']];
 const symbols=[
 '<path d="M20 60Q22 54 27 54Q30 42 41 43Q49 32 59 43Q71 42 74 54L80 60ZM17 64H83Q83 73 75 73H25Q17 73 17 64M25 76H75Q74 82 68 82H32Q26 82 25 76M30 42Q23 18 55 27L57 35Q44 32 30 42M59 26L69 23Q71 14 77 19L77 23Q85 27 78 32L72 29L61 33Z"/><g fill="currentColor"><circle cx="43" cy="54" r="2"/><circle cx="51" cy="48" r="2"/><circle cx="59" cy="54" r="2"/></g>',
@@ -521,12 +553,15 @@ function drawSchedule(){
    for(const event of data.filter(e=>e.start<=key&&key<=e.end).sort((a,b)=>a.time.localeCompare(b.time))){
      cell.append(paint(button(event.title,()=>show(event),'event'),event.c));
    }
+   const marks=el('span','','dayMarks'),items=Array.from(cell.querySelectorAll('.event'));
+   for(const ink of new Set(items.map(n=>n.style.getPropertyValue('--ink')))){const dot=el('i');dot.style.background=ink;marks.append(dot)}
+   pick.append(marks);pick.setAttribute('aria-label',key+'，'+items.length+'场活动');
    grid.append(cell);
  }
  panel.append(bar,grid);
  if(focusedDay)panel.append(button('查看整'+unit+'活动',()=>{focusedDay='';render()}));
 }
-function render(){
+let shown=5,lastList="";function render(){
  drawSchedule();
  
  periods.replaceChildren(...Object.entries(ranges).map(([name,pair])=>choice(name,!anyDate.checked&&period===name,()=>setDates(name,...pair))));
@@ -555,6 +590,16 @@ function render(){
  resultsTitle.textContent=(favoritesOnly?'我的收藏':anyDate.checked?'全部日期':focusedDay?stamp(focusedDay):span(selected,until))+' · '+results.length+' 场';
  $("apply").textContent='查看结果（'+results.length+'）';
  const expanded=feed.querySelector("details[open]");discover(results);if(expanded&&feed.querySelector("details"))feed.querySelector("details").open=true;
+ const signature=JSON.stringify([period,selected,focusedDay,results.map(keyOf)]);
+ if(signature!==lastList){shown=5;lastList=signature}
+ function limit(){
+ const cards=[...feed.querySelectorAll('article')],visible=cards.filter(n=>!n.closest('details:not([open])'));
+ cards.forEach(n=>n.classList.toggle('later',visible.indexOf(n)>=shown));
+ for(const h of feed.querySelectorAll('h3'))h.classList.toggle('later',!!h.nextElementSibling?.classList.contains('later'));
+ feed.querySelector('.loadNext')?.remove();
+ if(visible.length>shown){const b=button('再看 '+Math.min(5,visible.length-shown)+' 场（剩余 '+(visible.length-shown)+' 场）',()=>{shown+=5;limit()},'loadNext');feed.append(b)}
+ }
+ feed.ontoggle=null;for(const d of feed.querySelectorAll('details'))d.ontoggle=limit;limit();
  if(!results.length)feed.append(el('p',favoritesOnly?'暂无符合条件的收藏':'这段时间暂无符合条件的活动'));
 }
 const f=form.elements;cats.forEach((s,i)=>f.category.add(new Option(s,i)));function fillSubs(){f.subtype.replaceChildren(...['未细分',...subGroups[f.category.value].slice(0,-1)].map(x=>new Option(x,x)))}f.category.onchange=fillSubs;fillSubs();add.onclick=()=>{f.start.value=f.end.value=selected;f.end.min=selected;upload.showModal()};f.start.onchange=()=>{f.end.min=f.start.value;if(f.end.value<f.start.value)f.end.value=f.start.value};
