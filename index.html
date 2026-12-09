@@ -122,7 +122,7 @@ main .roleActions #add{height:36px}
 #locationChoices button[aria-pressed=true]{background:#edf6f0;color:#174d40;border-color:#174d40}
 #locationChoices button[aria-pressed=true]:after{content:'✓';margin-left:auto}
 #locationChoices small{color:#52635c}
-#upload{width:min(96vw,480px);max-height:93dvh;padding:18px}#upload h2{font-size:21px}#upload p{margin:5px 0 12px}#upload form{display:block}#upload [hidden]{display:none!important}#upload label{display:block;margin:10px 0;font-size:14px}#upload input,#upload select,#upload textarea{display:block;width:100%;min-width:0;font-size:16px;min-height:42px;margin-top:3px}#upload details{margin:12px 0}#upload summary{font-size:14px}#upload fieldset,.stepNav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border:none;padding:0;margin:14px 0}#upload button{min-height:42px;font-size:14px;padding:8px}#upload fieldset>button,.stepNav>*{flex:1;text-align:center;width:auto}#upload fieldset>div{flex-basis:100%}#upload fieldset button[aria-pressed=true],#upload .stepNav:last-child button:last-of-type,#upload .stepNav:last-child button:nth-child(2){background:#174d40;color:white}#upload .stepNav:last-child{position:sticky;bottom:0;background:white;padding:8px 0;margin-bottom:0}#preview{width:min(66%,25vh);margin:auto}#upload a{color:#174d40}</style>
+#upload{width:min(96vw,480px);max-height:93dvh;padding:18px}#upload h2{font-size:21px}#upload p{margin:5px 0 12px}#upload form{display:block}#upload [hidden]{display:none!important}#upload label{display:block;margin:10px 0;font-size:14px}#upload input,#upload select,#upload textarea{display:block;width:100%;min-width:0;font-size:16px;min-height:42px;margin-top:3px}#upload details{margin:12px 0}#upload summary{font-size:14px}#upload fieldset,.stepNav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border:none;padding:0;margin:14px 0}#upload button{min-height:42px;font-size:14px;padding:8px}#upload fieldset>button,.stepNav>*{flex:1;text-align:center;width:auto}#upload fieldset>div{flex-basis:100%}#upload fieldset button[aria-pressed=true],#upload .stepNav:last-child button:last-of-type,#upload .stepNav:last-child button:nth-child(2){background:#174d40;color:white}#upload .stepNav:last-child{position:sticky;bottom:0;background:white;padding:8px 0;margin-bottom:0}#preview{width:min(66%,25vh);margin:auto}#upload a{color:#174d40}#upload .photoTools{display:flex;gap:8px;margin:10px 0}#upload .photoTools div{flex:1}#upload .photoTools button{width:100%}#upload .photoTools button:last-child{border:none;color:#734238;font-size:13px}</style>
 <main>
 <div class="row spread roleHeader"><h1>古城活动</h1><button id="switchRole">切换商家版</button></div><div class="row spread roleActions"><button id="savedOnly">我的收藏</button>
 <button hidden id="add" class="primary">＋ 提交活动</button></div>
@@ -573,7 +573,7 @@ launch.onclick=async()=>{studio.showModal();studioMsg.textContent='';
 if(!editorReady){
  applyPoster.disabled=true;
  editorReady=new Promise(resolve=>editor.onload=resolve);
- editor.src='grid-editor.html?v=portrait840';
+ editor.src='grid-editor.html?v=mobilePhoto';
 }
 await editorReady;
 editor.contentWindow.setActivityCopy([
@@ -617,6 +617,15 @@ const download=el('a','保存海报');download.download='活动海报.jpg';varia
 pages[2].append(fields,preview,variants,$('error'));nav.append(prev,next,save);form.append(progress,...pages,nav);
 f.title.placeholder='例如，周末陶艺体验';f.place.placeholder='街巷、门牌号或场馆名称';f.host.placeholder='填写店铺或主办方名称';
 f.finish.parentElement.firstChild.textContent='结束时间（选填）';
+const pics=[null,null],photoTools=el('div','','photoTools');preview.after(photoTools);
+['主图','背景图'].forEach((name,i)=>{
+ const box=el('div'),input=el('input'),pick=button('添加'+name,()=>input.click()),remove=button('移除',()=>{pics[i]=null;input.value='';remove.hidden=true;pick.textContent='添加'+name;generate()});
+ pick.type=remove.type='button';input.type='file';input.accept='image/*';input.hidden=remove.hidden=true;
+ input.onchange=async()=>{const file=input.files[0];if(!file)return;try{const img=await createImageBitmap(file);pics[i]=img;remove.hidden=false;pick.textContent='更换'+name;if(mode==='auto')generate()}catch{error.textContent='无法读取照片，请换一张'}};
+ form.addEventListener('reset',()=>{pics[i]=null;remove.hidden=true;pick.textContent='添加'+name});
+ box.append(input,pick,remove);photoTools.append(box)
+});
+function cover(g,img,x,y,w,h){const k=Math.max(w/img.width,h/img.height);g.drawImage(img,(img.width-w/k)/2,(img.height-h/k)/2,w/k,h/k,x,y,w,h)}
 async function generate(){
  const token=++autoVersion;save.disabled=true;poster='';download.removeAttribute('href');preview.hidden=true;
  try{
@@ -626,12 +635,13 @@ async function generate(){
  if(token!==autoVersion)return;
  const c=document.createElement('canvas');c.width=1260;c.height=1782;const g=c.getContext('2d');
  g.fillStyle=['#fffaf0',tilePalette[i][1],'#162c26'][styleIndex];g.fillRect(0,0,c.width,c.height);
+ if(pics[1]){cover(g,pics[1],0,0,c.width,c.height);g.fillStyle=styleIndex?'#0009':'#fffc';g.fillRect(0,0,1260,440);g.fillRect(0,1350,1260,432)}
  g.fillStyle=styleIndex?'white':'#171717';g.textBaseline='top';
  function line(t,y,size){g.font='bold '+size+'px sans-serif';g.fillText(t,86,y,1088)}
  line('南头古城   /   '+cats[i],74,42);
  const title=Array.from(f.title.value),split=Math.ceil(title.length/2),two=title.length>9;
  line(two?title.slice(0,split).join(''):title.join(''),180,114);if(two)line(title.slice(split).join(''),312,114);
- g.drawImage(img,styleIndex===1?86:200,465,860,860);
+ if(pics[0])cover(g,pics[0],86,465,1088,860);else if(!pics[1])g.drawImage(img,styleIndex===1?86:200,465,860,860);
  line(f.start.value+(f.end.value===f.start.value?'':' — '+f.end.value),1390,52);
  line(f.time.value+(f.finish.value?' – '+f.finish.value:'')+'    '+f.fee.value+' · '+f.booking.value,1470,44);
  line(f.place.value,1570,52);line(f.host.value,1660,38);
@@ -640,7 +650,7 @@ async function generate(){
 }
 function source(m){
  autoVersion++;if(mode==='auto')poster=filePanel.hidden?madePoster:uploadedPoster;
- switchSource(m!=='file');mode=m;gridPanel.hidden=m!=='grid';variants.hidden=m!=='auto';
+ switchSource(m!=='file');mode=m;gridPanel.hidden=m!=='grid';photoTools.hidden=variants.hidden=m!=='auto';
  autoBtn.setAttribute('aria-pressed',m==='auto');useGrid.setAttribute('aria-pressed',m==='grid');
  if(m==='auto')generate();
 }
