@@ -122,7 +122,7 @@ main .roleActions #add{height:36px}
 #locationChoices button[aria-pressed=true]{background:#edf6f0;color:#174d40;border-color:#174d40}
 #locationChoices button[aria-pressed=true]:after{content:'✓';margin-left:auto}
 #locationChoices small{color:#52635c}
-</style>
+#upload{width:min(96vw,480px);max-height:93dvh;padding:18px}#upload h2{font-size:21px}#upload p{margin:5px 0 12px}#upload form{display:block}#upload [hidden]{display:none!important}#upload label{display:block;margin:10px 0;font-size:14px}#upload input,#upload select,#upload textarea{display:block;width:100%;min-width:0;font-size:16px;min-height:42px;margin-top:3px}#upload details{margin:12px 0}#upload summary{font-size:14px}#upload fieldset,.stepNav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border:none;padding:0;margin:14px 0}#upload button{min-height:42px;font-size:14px;padding:8px}#upload fieldset>button,.stepNav>*{flex:1;text-align:center;width:auto}#upload fieldset>div{flex-basis:100%}#upload fieldset button[aria-pressed=true],#upload .stepNav:last-child button:last-of-type,#upload .stepNav:last-child button:nth-child(2){background:#174d40;color:white}#upload .stepNav:last-child{position:sticky;bottom:0;background:white;padding:8px 0;margin-bottom:0}#preview{width:min(66%,25vh);margin:auto}#upload a{color:#174d40}</style>
 <main>
 <div class="row spread roleHeader"><h1>古城活动</h1><button id="switchRole">切换商家版</button></div><div class="row spread roleActions"><button id="savedOnly">我的收藏</button>
 <button hidden id="add" class="primary">＋ 提交活动</button></div>
@@ -140,7 +140,7 @@ main .roleActions #add{height:36px}
 <p>点选一天，再选一天可指定日期范围</p><div class="seven" id="days"></div><p id="legend"></p><p id="rangeText"></p>
 <footer><button id="whole">查看整月</button><button class="primary" id="confirmDates">确定</button></footer></dialog>
 <dialog id="detail"><div class="row spread"><h2>活动详情</h2><button onclick="detail.close()">关闭</button></div><div id="info"></div></dialog>
-<dialog id="upload"><div class="row spread"><h2>商家提交活动</h2><button onclick="upload.close()">关闭</button></div><p><small>原型试填，提交后仅保存在当前浏览器。</small></p><form id="form"><label>活动名称<input name="title" required maxlength="60"></label><label>活动类别<select name="category"></select></label><label>活动小分类<select name="subtype"></select></label><label>主办商家<input name="host" required maxlength="60"></label><div class="row"><label>开始日期<input type="date" name="start" required></label><label>结束日期<input type="date" name="end" required></label></div><label>每日开始时间<input type="time" name="time" required></label><label>每日结束时间<input type="time" name="finish"></label><label>费用<select name="fee"><option>免费</option><option>收费</option></select></label><label>预约<select name="booking"><option>无需预约</option><option>需预约</option></select></label><label>活动地点<input name="place" required maxlength="100"></label><label>所属系列（选填）<input name="series" maxlength="50"></label><label>推荐入口与到店路线（选填）<input name="route" maxlength="180"></label><label>周边环境照片（选填）<input type="file" accept="image/*" id="surround"></label><label>活动简介<textarea name="desc" maxlength="600"></textarea></label><fieldset><legend>宣传海报</legend><button type="button" id="useFile" aria-pressed="true">上传已有海报</button> <button type="button" id="useGrid" aria-pressed="false">AI 制作海报</button><div id="filePanel"><label>选择文件<input type="file" id="file" required accept="image/jpeg,image/png,image/webp"></label><small>JPG、PNG 或 WebP，限 8 MB。建议 1260 × 1782 px。自动等比缩放并留白，保留完整海报；宽不足 900 px 或高不足 1200 px 时提示换图。</small></div><div id="gridPanel" hidden><p>使用格间网格工具自动排版，可调整文字、图片与布局。</p><button type="button" id="launch">打开网格排版工具</button></div></fieldset><img hidden class="poster" id="preview" alt="海报版式预览"><p class="error" id="error" role="status"></p><button class="primary" id="save">保存并加入日历</button></form></dialog>
+<dialog id="upload"><div class="row spread"><h2>商家提交活动</h2><button onclick="upload.close()">关闭</button></div><p><small>演示版 · 仅保存在本机浏览器</small></p><form id="form"><label>活动名称<input name="title" required maxlength="60"></label><label>活动类别<select name="category"></select></label><label>活动小分类<select name="subtype"></select></label><label>主办商家<input name="host" required maxlength="60"></label><div class="row"><label>开始日期<input type="date" name="start" required></label><label>结束日期<input type="date" name="end" required></label></div><label>每日开始时间<input type="time" name="time" required></label><label>每日结束时间<input type="time" name="finish"></label><label>费用<select name="fee"><option>免费</option><option>收费</option></select></label><label>预约<select name="booking"><option>无需预约</option><option>需预约</option></select></label><label>活动地点<input name="place" required maxlength="100"></label><label>所属系列（选填）<input name="series" maxlength="50"></label><label>推荐入口与到店路线（选填）<input name="route" maxlength="180"></label><label>周边环境照片（选填）<input type="file" accept="image/*" id="surround"></label><label>活动简介<textarea name="desc" maxlength="600"></textarea></label><fieldset><legend>宣传海报</legend><button type="button" id="useFile" aria-pressed="true">上传已有海报</button> <button type="button" id="useGrid" aria-pressed="false">高级排版</button><div id="filePanel"><label>选择文件<input type="file" id="file" required accept="image/jpeg,image/png,image/webp"></label><small>JPG、PNG 或 WebP，限 8 MB。建议 1260 × 1782 px。自动等比缩放并留白，保留完整海报；宽不足 900 px 或高不足 1200 px 时提示换图。</small></div><div id="gridPanel" hidden><p>使用格间网格工具自动排版，可调整文字、图片与布局。</p><button type="button" id="launch">打开网格排版工具</button></div></fieldset><img hidden class="poster" id="preview" alt="海报版式预览"><p class="error" id="error" role="status"></p><button class="primary" id="save">加入活动日历</button></form></dialog>
 <dialog id="studio" style="width:96vw;max-width:1400px;padding:10px"><div class="row spread"><b>格间 · 海报排版</b><div><button id="back">返回表单</button> <button class="primary" id="applyPoster">使用这张海报</button></div></div><small id="studioMsg" role="status"></small><iframe id="editor" title="格间网格排版工具" style="width:100%;height:72vh;border:0;margin-top:8px"></iframe></dialog><script>
 const $=id=>document.getElementById(id),colors=[['#fff4bb','#795300'],['#d7f0e6','#005639'],['#ffead1','#904504'],['#fbe1eb','#a02b67'],['#e8edcf','#416536'],['#ffe0eb','#bd1047'],['#ffe1db','#b42624']];
 const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Shanghai'})),ymd=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -600,5 +600,62 @@ function setRole(merchant){
 }
 $('switchRole').onclick=()=>setRole(add.hidden);
 setRole(false);
+{const pages=[0,1,2].map(()=>el('section')),progress=el('b'),nav=el('div','','stepNav'),prev=button('上一步',()=>stepTo(stage-1)),next=button('下一步',advance),autoBtn=button('自动生成',()=>source('auto'));
+let stage=0,mode='auto',styleIndex=0,autoVersion=0;
+for(const b of [prev,next,autoBtn])b.type='button';
+const fields=form.querySelector('fieldset'),optional=el('details'),variants=el('div','','stepNav');
+optional.append(el('summary','补充简介、路线和照片（选填）'));
+function moveFields(parent,names){for(const name of names.split(' '))parent.append(f[name].closest('label'))}
+moveFields(pages[0],'title host place category subtype');
+moveFields(pages[1],'start end time finish fee booking');
+moveFields(optional,'desc series route');optional.append($('surround').closest('label'));pages[1].append(optional);
+form.querySelectorAll(':scope > .row').forEach(n=>n.remove());
+fields.prepend(autoBtn);fields.querySelector('legend').remove();
+useFile.textContent='上传海报';useFile.onclick=()=>source('file');useGrid.onclick=()=>source('grid');
+const change=button('换个样式',()=>{styleIndex=(styleIndex+1)%3;generate()});change.type='button';
+const download=el('a','保存海报');download.download='活动海报.jpg';variants.append(change,download);
+pages[2].append(fields,preview,variants,$('error'));nav.append(prev,next,save);form.append(progress,...pages,nav);
+f.title.placeholder='例如，周末陶艺体验';f.place.placeholder='街巷、门牌号或场馆名称';f.host.placeholder='填写店铺或主办方名称';
+f.finish.parentElement.firstChild.textContent='结束时间（选填）';
+async function generate(){
+ const token=++autoVersion;save.disabled=true;poster='';download.removeAttribute('href');preview.hidden=true;
+ try{
+ const i=+f.category.value,svg=tile(i).firstChild,img=new Image();
+ svg.setAttribute('width','900');svg.setAttribute('height','900');
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));await img.decode();
+ if(token!==autoVersion)return;
+ const c=document.createElement('canvas');c.width=1260;c.height=1782;const g=c.getContext('2d');
+ g.fillStyle=['#fffaf0',tilePalette[i][1],'#162c26'][styleIndex];g.fillRect(0,0,c.width,c.height);
+ g.fillStyle=styleIndex?'white':'#171717';g.textBaseline='top';
+ function line(t,y,size){g.font='bold '+size+'px sans-serif';g.fillText(t,86,y,1088)}
+ line('南头古城   /   '+cats[i],74,42);
+ const title=Array.from(f.title.value),split=Math.ceil(title.length/2),two=title.length>9;
+ line(two?title.slice(0,split).join(''):title.join(''),180,114);if(two)line(title.slice(split).join(''),312,114);
+ g.drawImage(img,styleIndex===1?86:200,465,860,860);
+ line(f.start.value+(f.end.value===f.start.value?'':' — '+f.end.value),1390,52);
+ line(f.time.value+(f.finish.value?' – '+f.finish.value:'')+'    '+f.fee.value+' · '+f.booking.value,1470,44);
+ line(f.place.value,1570,52);line(f.host.value,1660,38);
+ poster=c.toDataURL('image/jpeg',.9);download.href=preview.src=poster;preview.hidden=false;save.disabled=false;error.textContent='';
+ }catch(err){if(token===autoVersion)error.textContent='生成失败，请重试或上传海报。'}
+}
+function source(m){
+ autoVersion++;if(mode==='auto')poster=filePanel.hidden?madePoster:uploadedPoster;
+ switchSource(m!=='file');mode=m;gridPanel.hidden=m!=='grid';variants.hidden=m!=='auto';
+ autoBtn.setAttribute('aria-pressed',m==='auto');useGrid.setAttribute('aria-pressed',m==='grid');
+ if(m==='auto')generate();
+}
+function stepTo(n){
+ stage=n;pages.forEach((p,i)=>p.hidden=i!==n);progress.textContent=(n+1)+' / 3　'+['填写活动信息','设置时间和费用','确认海报'][n];
+ prev.hidden=!n;next.hidden=n===2;save.hidden=n!==2;next.textContent=n?'预览海报':'下一步';
+ if(n===2)source(mode);upload.scrollTop=0;
+}
+function advance(){for(const input of pages[stage].querySelectorAll('input,select'))if(!input.reportValidity())return;
+ if(stage===1&&f.finish.value&&f.finish.value<=f.time.value){f.finish.setCustomValidity('结束时间须晚于开始时间');f.finish.reportValidity();f.finish.setCustomValidity('');return}
+ stepTo(stage+1)}
+form.addEventListener('submit',ev=>{if(stage<2){ev.preventDefault();ev.stopImmediatePropagation();advance()}},true);
+form.onkeydown=ev=>{if(stage<2&&ev.key==='Enter'&&ev.target.tagName==='INPUT'){ev.preventDefault();advance()}};
+add.addEventListener('click',()=>stepTo(0));form.addEventListener('reset',()=>{mode='auto';optional.open=false;styleIndex=0});
+f.start.addEventListener('change',()=>{if(f.end.value<f.start.value)f.end.value=f.start.value});
+stepTo(0);}
 setInterval(()=>{if(!document.querySelector('dialog[open],main details[open]')&&!document.hidden&&eventPanel.hidden)render()},60000);
 </script></html>
